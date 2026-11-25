@@ -1,0 +1,41 @@
+@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Đề chờ duyệt";
+}
+
+<h1>Đề chờ duyệt</h1>
+<p>Danh sách đề đã được Khảo thí gửi đến bộ môn của bạn.</p>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>Hiện chưa có đề chờ duyệt.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Mã đề</th>
+                <th scope="col">Tên đề</th>
+                <th scope="col">Môn học</th>
+                <th scope="col">Người gửi</th>
+                <th scope="col">Lượt gửi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow de in Model.Rows)
+            {
+                <tr>
+                    <td>@(de["DeThiId"])</td>
+                    <td>@(de["TenDe"])</td>
+                    <td>@(de["MaMon"]) - @(de["TenMon"])</td>
+                    <td>@(de["TenDangNhap"])</td>
+                    <td>@(de["LuotGui"])</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>

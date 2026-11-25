@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>57608c4d-e721-453f-8f95-490d96b85f4a</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\QuanLyDeThi.BLL\QuanLyDeThi.BLL.csproj" />
+    <ProjectReference Include="..\QuanLyDeThi.DAL\QuanLyDeThi.DAL.csproj" />
+  </ItemGroup>
+
+</Project>

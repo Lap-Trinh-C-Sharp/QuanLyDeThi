@@ -1,0 +1,26 @@
+@model QuanLyDeThi.Web.Models.DatMatKhauLanDauModel
+@{
+    ViewData["Title"] = "Đặt mật khẩu mới";
+}
+
+<section class="app-login" aria-labelledby="tieu-de-dat-mat-khau">
+    <div class="app-login-card">
+        <h1 id="tieu-de-dat-mat-khau">Đặt mật khẩu mới</h1>
+        <p class="app-muted">Chọn mật khẩu riêng có ít nhất 12 ký tự để hoàn tất kích hoạt tài khoản.</p>
+        <form asp-action="DatMatKhau" method="post">
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="MatKhauMoi" class="form-label"></label>
+                <input asp-for="MatKhauMoi" type="password" minlength="12" maxlength="256"
+                       autocomplete="new-password" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="NhapLai" class="form-label"></label>
+                <input asp-for="NhapLai" type="password" minlength="12" maxlength="256"
+                       autocomplete="new-password" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Lưu mật khẩu và vào hệ thống</button>
+        </form>
+        <a asp-action="DangNhap" class="btn btn-outline-secondary w-100 mt-3">Quay lại đăng nhập</a>
+    </div>
+</section>

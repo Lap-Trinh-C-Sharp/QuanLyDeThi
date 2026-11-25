@@ -1,0 +1,87 @@
+@model QuanLyDeThi.Web.Models.QuanTriTaiKhoanDanhSachModel
+@using QuanLyDeThi.Web.Models
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+<h1>Quản lý tài khoản</h1>
+@await Html.PartialAsync("_ThongBao")
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+        <label asp-for="TuKhoa" class="form-label">Tên đăng nhập</label>
+        <input asp-for="TuKhoa" maxlength="50" class="form-control" type="search" />
+    </div>
+    <div class="col-md-2">
+        <label asp-for="VaiTro" class="form-label">Vai trò</label>
+        <select asp-for="VaiTro" class="form-select">
+            <option value="">Tất cả</option>
+            <option value="GiaoVien">Giáo viên</option>
+            <option value="TruongBoMon">Trưởng bộ môn</option>
+            <option value="KhaoThi">Khảo thí</option>
+            <option value="QuanTriVien">Quản trị viên</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="BoMonId" class="form-label">Bộ môn</label>
+        <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select"><option value="">Tất cả</option></select>
+    </div>
+    <div class="col-md-2">
+        <label asp-for="BiKhoa" class="form-label">Trạng thái</label>
+        <select asp-for="BiKhoa" class="form-select">
+            <option value="">Tất cả</option>
+            <option value="false">Không khóa</option>
+            <option value="true">Đã khóa</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-primary">Tìm</button><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
+</form>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Thêm tài khoản</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+</div>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Bộ môn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @if (Model.Bang.Rows.Count == 0)
+            {
+                <tr><td colspan="7">Chưa có tài khoản phù hợp.</td></tr>
+            }
+            @foreach (System.Data.DataRow row in Model.Bang.Rows)
+            {
+                var khoa = (bool)row["BiKhoa"];
+                var choDatMatKhau = (bool)row["CanDatMatKhau"];
+                var laQuanTriGoc = row["VaiTro"] is "QuanTriVien";
+                var boMon = row["TenBoMon"] as string ?? "Toàn hệ thống";
+                <tr>
+                    <td>@row["TenDangNhap"]</td>
+                    <td class="text-break">@(row["HoTen"] as string ?? "—")</td>
+                    <td class="text-break">@(row["Email"] as string ?? "—")</td>
+                    <td>@(laQuanTriGoc ? "Quản trị viên gốc" : HienThi.VaiTro(row["VaiTro"] as string))</td>
+                    <td>@boMon</td>
+                    <td>@(khoa ? "Đã khóa" : choDatMatKhau ? "Chờ đặt mật khẩu" : "Hoạt động")</td>
+                    <td class="text-nowrap">
+                        @if (laQuanTriGoc)
+                        {
+                            <span class="text-body-secondary">Được bảo vệ</span>
+                        }
+                        else
+                        {
+                            <a asp-action="Edit" asp-route-id="@row["TaiKhoanId"]" class="btn btn-outline-primary btn-sm">Sửa</a>
+                            <form asp-action="DatKhoa" asp-route-id="@row["TaiKhoanId"]" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xác nhận thay đổi trạng thái tài khoản?');">
+                                <input type="hidden" name="biKhoa" value="@(!khoa)" />
+                                <button class="btn btn-outline-secondary btn-sm">@(khoa ? "Mở khóa" : "Khóa")</button>
+                            </form>
+                            @if (choDatMatKhau && !khoa)
+                            {
+                                <form asp-action="GuiLaiThuKichHoat" asp-route-id="@row["TaiKhoanId"]" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Gửi lại thư</button>
+                                </form>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

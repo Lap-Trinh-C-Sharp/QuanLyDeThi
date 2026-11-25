@@ -1,0 +1,27 @@
+@model System.Data.DataTable
+@using QuanLyDeThi.Web.Models
+@{ ViewData["Title"] = ViewData["DoiTuong"] as string ?? "Lịch sử xử lý"; }
+<h1>@ViewData["Title"]</h1>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Index" class="btn btn-outline-primary">Toàn bộ lịch sử của tôi</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Thời gian (giờ Việt Nam)</th><th>Đối tượng</th><th>Hành động</th><th>Người thực hiện</th><th>Lượt gửi</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Count == 0) { <tr><td colspan="6">Chưa có lịch sử trong phạm vi tài khoản này.</td></tr> }
+    @foreach (System.Data.DataRow row in Model.Rows)
+    {
+        var loai = row["LoaiDoiTuong"] as string;
+        var tenLoai = loai switch { "BaiThuVien" => "Bài", "DeThi" => "Đề", "TaiKhoan" => "Tài khoản", "BoMon" => "Bộ môn", _ => loai };
+        <tr>
+            <td class="text-nowrap">@HienThi.GioVietNam(row["ThoiDiem"])</td>
+            <td>@tenLoai #@row["DoiTuongId"]<small class="d-block text-muted">@row["TenDoiTuong"]</small></td>
+            <td>@HienThi.HanhDong(row["HanhDong"] as string)</td><td>@row["NguoiThucHien"]</td>
+            <td>@row["LuotGui"]</td><td style="white-space: pre-wrap;">@row["GhiChu"]</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

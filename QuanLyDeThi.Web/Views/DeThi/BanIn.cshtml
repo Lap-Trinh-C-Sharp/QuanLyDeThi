@@ -1,0 +1,403 @@
+@model System.Data.DataTable
+
+@{
+    var laDapAn = ViewData["LaDapAn"] is true;
+    var de = Model.Rows[0];
+    var laTracNghiem = de["LoaiDe"] as string == "TracNghiem";
+    var tenBoMon = de["TenBoMon"] as string ?? "Bộ môn";
+    var maDe = Convert.ToInt32(de["DeThiId"]).ToString("D4");
+    ViewData["Title"] = laDapAn ? "Bản in đáp án" : "Bản in đề thi";
+}
+
+<style>
+    .ban-in-de {
+        color: #172b3b;
+        max-width: 54rem;
+        margin-inline: auto;
+    }
+
+        .ban-in-de .an-khi-in {
+            margin-bottom: 1rem;
+        }
+
+    .exam-paper {
+        background: #fff;
+        border: 1px solid #d5dce1;
+        box-shadow: 0 8px 28px rgb(20 45 60 / 12%);
+        color: #111;
+        font-family: "Times New Roman", serif;
+        font-size: 12pt;
+        line-height: 1.48;
+        margin-inline: auto;
+        padding: 2.2rem 2.8rem;
+    }
+
+    .exam-letterhead {
+        align-items: start;
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr auto;
+        text-align: center;
+    }
+
+        .exam-letterhead p {
+            margin: 0;
+        }
+
+    .exam-school {
+        font-size: 11pt;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .exam-department {
+        font-size: 10pt;
+        margin-top: .15rem !important;
+        text-transform: uppercase;
+    }
+
+    .exam-code {
+        font-size: 10pt;
+        font-weight: 700;
+        min-width: 5.2rem;
+        text-align: right;
+    }
+
+    .exam-rule {
+        border: 0;
+        border-top: 1px solid #222;
+        margin: .65rem 0 .25rem;
+        opacity: 1;
+    }
+
+    .exam-title {
+        font-size: 17pt;
+        font-weight: 700;
+        letter-spacing: .025em;
+        margin: .7rem 0 .15rem;
+        text-align: center;
+    }
+
+    .exam-name {
+        font-size: 14pt;
+        font-weight: 700;
+        margin: 0 0 .35rem;
+        text-align: center;
+    }
+
+    .exam-subtitle {
+        font-size: 10.5pt;
+        margin: 0;
+        text-align: center;
+    }
+
+    .exam-meta {
+        display: grid;
+        gap: .18rem 1.2rem;
+        grid-template-columns: 1fr 1fr;
+        margin: 1rem 0 .75rem;
+    }
+
+        .exam-meta p {
+            margin: 0;
+        }
+
+    .candidate-box {
+        border: 1px solid #555;
+        display: grid;
+        gap: .4rem .9rem;
+        grid-template-columns: 1fr 1fr;
+        margin: .6rem 0 .65rem;
+        padding: .6rem .75rem;
+    }
+
+    .candidate-line {
+        align-items: end;
+        display: flex;
+        gap: .35rem;
+        min-height: 1.4rem;
+    }
+
+        .candidate-line span:last-child {
+            border-bottom: 1px dotted #555;
+            flex: 1;
+            min-width: 3rem;
+        }
+
+    .exam-instructions {
+        font-size: 10.5pt;
+        margin: .5rem 0 .75rem;
+    }
+
+    .exam-question {
+        margin: .75rem 0 1rem;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .exam-question-title {
+        font-size: 13pt;
+        font-weight: 700;
+        line-height: 1.3;
+        margin: 0 0 .2rem;
+    }
+
+    .exam-points {
+        float: right;
+        font-size: 11.5pt;
+        font-weight: 400;
+    }
+
+    .exam-question-text {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .exam-options {
+        list-style: none;
+        margin: .35rem 0 .4rem 1rem;
+        padding: 0;
+    }
+
+        .exam-options li {
+            margin: .22rem 0;
+        }
+
+    .exam-answer {
+        border-top: 1px solid #aaa;
+        margin-top: .75rem;
+        padding-top: .55rem;
+    }
+
+    .exam-answer-heading {
+        font-size: 12pt;
+        font-weight: 700;
+        margin: .5rem 0 .15rem;
+    }
+
+    .exam-answer-text {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .exam-answer-table {
+        border-collapse: collapse;
+        margin: .35rem 0 .8rem;
+        width: 100%;
+    }
+
+        .exam-answer-table th, .exam-answer-table td {
+            border: 1px solid #777;
+            padding: .25rem .4rem;
+            text-align: center;
+        }
+
+    .exam-signatures {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 1.2rem;
+        text-align: center;
+    }
+
+        .exam-signatures p {
+            margin: 0;
+        }
+
+    .exam-end {
+        border-top: 1px solid #777;
+        font-size: 10pt;
+        margin-top: 1rem;
+        padding-top: .45rem;
+        text-align: center;
+    }
+
+    .exam-confidential {
+        color: #8b1f1f;
+        font-size: 10pt;
+        font-weight: 700;
+        margin-top: .45rem;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    @@media (max-width: 600px) {
+        .exam-paper {
+            padding: 1.25rem;
+        }
+
+        .exam-letterhead {
+            grid-template-columns: 1fr;
+        }
+
+        .exam-code {
+            text-align: center;
+        }
+
+        .exam-meta, .candidate-box, .exam-signatures {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media print {
+        @@page {
+            size: A4;
+            margin: 14mm 15mm;
+        }
+
+        html, body, .app-shell, .app-layout, .app-workspace, .app-main {
+            background: #fff !important;
+            color: #111 !important;
+            display: block !important;
+            height: auto !important;
+            margin: 0 !important;
+            max-width: none !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+            padding: 0 !important;
+            width: auto !important;
+        }
+
+            .app-header, .app-footer, .app-sidebar, .app-skip-link, .app-page-navigation, .an-khi-in,
+            body > header, body > footer {
+                display: none !important;
+            }
+
+        .ban-in-de {
+            color: #111 !important;
+            margin: 0 !important;
+            max-width: none !important;
+        }
+
+        .exam-paper {
+            border: 0;
+            box-shadow: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .exam-question-title, .exam-answer-heading {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        .exam-letterhead, .candidate-box {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="ban-in-de">
+    <div class="an-khi-in d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary" onclick="window.print()">In bản này</button>
+        <a asp-controller="DeThi" asp-action="XemTruoc" asp-route-id="@(de["DeThiId"])"
+           class="btn btn-outline-secondary">Quay lại đề</a>
+    </div>
+
+    <article class="exam-paper" lang="vi">
+        <header>
+            <div class="exam-letterhead">
+                <div>
+                    <p class="exam-school">Trường [Tên trường]</p>
+                    <p class="exam-department">@(tenBoMon)</p>
+                </div>
+                <div class="exam-code">MÃ ĐỀ<br>@maDe</div>
+            </div>
+            <hr class="exam-rule">
+            <h1 class="exam-title">@(laDapAn ? (laTracNghiem ? "ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT" : "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM") : "ĐỀ THI KẾT THÚC HỌC PHẦN")</h1>
+            <h2 class="exam-name">@(de["TenDe"])</h2>
+            <p class="exam-subtitle">@(laTracNghiem ? "Hình thức: Trắc nghiệm" : "Hình thức: Tự luận")</p>
+
+            <div class="exam-meta">
+                <p><strong>Môn học:</strong> @(de["MaMon"]) – @(de["TenMon"])</p>
+                <p><strong>Bộ môn:</strong> @(tenBoMon)</p>
+                <p><strong>Năm học:</strong> @(de["NamHoc"])</p>
+                <p><strong>Học kỳ:</strong> @(de["HocKy"])</p>
+                <p><strong>Thời gian:</strong> @(de["ThoiGianLamBai"]) phút</p>
+                <p><strong>Thang điểm:</strong> @(((decimal)de["ThangDiem"]).ToString("0.##"))</p>
+            </div>
+        </header>
+
+        @if (!laDapAn)
+        {
+            <section class="candidate-box" aria-label="Thông tin thí sinh">
+                <div class="candidate-line"><strong>Họ và tên:</strong><span></span></div>
+                <div class="candidate-line"><strong>Mã sinh viên:</strong><span></span></div>
+                <div class="candidate-line"><strong>Lớp:</strong><span></span></div>
+                <div class="candidate-line"><strong>Phòng thi:</strong><span></span></div>
+                <div class="candidate-line"><strong>Ngày thi:</strong><span></span></div>
+                <div class="candidate-line"><strong>Ca thi:</strong><span></span></div>
+            </section>
+            <p class="exam-instructions">
+                <strong>Lưu ý:</strong>
+                @(laTracNghiem
+                    ? "Mỗi câu chỉ chọn một phương án. Thí sinh ghi đáp án theo đúng mã đề."
+                    : "Thí sinh làm bài trên giấy thi riêng, ghi rõ mã đề và không sử dụng tài liệu.")
+            </p>
+            <hr class="exam-rule">
+        }
+
+        @if (laDapAn && laTracNghiem)
+        {
+            <section class="exam-answer">
+                <h2 class="exam-answer-heading">Bảng đáp án nhanh</h2>
+                <table class="exam-answer-table">
+                    <thead><tr><th>Câu</th><th>Đáp án</th></tr></thead>
+                    <tbody>
+                        @foreach (System.Data.DataRow bai in Model.Rows)
+                        {
+                            <tr><td>@(bai["ThuTu"])</td><td>@(bai["DapAnBanSao"])</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </section>
+        }
+
+        @foreach (System.Data.DataRow bai in Model.Rows)
+        {
+            <section class="exam-question">
+                <h2 class="exam-question-title">
+                    @(laTracNghiem ? "Câu" : "Bài") @(bai["ThuTu"])
+                    <span class="exam-points">(@(((decimal)bai["Diem"]).ToString("0.##")) điểm)</span>
+                </h2>
+                <p class="exam-question-text">@(bai["NoiDungBanSao"])</p>
+
+                @if (laTracNghiem)
+                {
+                    <ul class="exam-options">
+                        @foreach (var kyHieu in new[] { "A", "B", "C", "D" })
+                        {
+                            <li><strong>@(kyHieu).</strong> <span style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai[$"PhuongAn{kyHieu}"] as string ?? "")</span></li>
+                        }
+                    </ul>
+                }
+
+                @if (laDapAn)
+                {
+                    <div class="exam-answer">
+                        <h3 class="exam-answer-heading">@(laTracNghiem ? "Đáp án đúng" : "Đáp án gợi ý")</h3>
+                        <p class="exam-answer-text">@(bai["DapAnBanSao"])</p>
+                        <h3 class="exam-answer-heading">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</h3>
+                        <p class="exam-answer-text">@(bai["HuongDanChamBanSao"])</p>
+                    </div>
+                }
+            </section>
+        }
+
+        @if (laDapAn)
+        {
+            <div class="exam-confidential">Tài liệu dành cho khảo thí và cán bộ chấm thi</div>
+        }
+        else
+        {
+            <div class="exam-signatures">
+                <p>Cán bộ coi thi 1<br><br><br>………………………………</p>
+                <p>Cán bộ coi thi 2<br><br><br>………………………………</p>
+            </div>
+            <div class="exam-end">—— HẾT —— &nbsp;·&nbsp; Đề gồm @(de["SoBai"]) @(laTracNghiem ? "câu" : "bài")</div>
+        }
+    </article>
+</div>

@@ -1,0 +1,21 @@
+@model System.Data.DataRow
+@{
+    ViewData["Title"] = "Đề nghị ngừng sử dụng";
+}
+
+<h1>Đề nghị ngừng sử dụng</h1>
+
+<form asp-controller="BaiThuVien" asp-action="DeNghiNgungSuDung" asp-route-id="@(Model["BaiId"])"
+      asp-route-loaiBai="@(Model["LoaiBai"])" method="post" class="card p-4">
+    <h2 class="h5">Bài #@(Model["BaiId"]) · @(Model["MaMon"]) – @(Model["TenMon"])</h2>
+    <p>@(Model["TomTat"])</p>
+    <p class="text-muted">Bài vẫn ở trạng thái Sẵn sàng trong lúc Trưởng bộ môn xem xét.</p>
+
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <label for="ly-do" class="form-label">Lý do đề nghị</label>
+    <textarea id="ly-do" name="lyDo" class="form-control mb-3" maxlength="500" rows="4" required>@ViewData["LyDo"]</textarea>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Gửi đề nghị</button>
+        <a asp-controller="BaiThuVien" asp-action="Index" asp-route-loaiBai="@(Model["LoaiBai"])" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

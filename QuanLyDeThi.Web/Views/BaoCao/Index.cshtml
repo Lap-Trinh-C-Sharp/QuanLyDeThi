@@ -1,0 +1,57 @@
+@model QuanLyDeThi.Web.Models.BaoCaoModel
+@using System.Data
+@using System.Linq
+@{ ViewData["Title"] = "Báo cáo thống kê"; }
+<h1>Báo cáo thống kê</h1>
+<p>Bộ lọc ngày áp dụng theo ngày tạo bài hoặc đề theo giờ Việt Nam, bao gồm cả ngày kết thúc. Các cột trạng thái phản ánh trạng thái hiện tại.</p>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<form asp-action="Index" method="get" class="card p-3 mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4"><label asp-for="MonHocId" class="form-label">Môn học</label><select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select"><option value="">Tất cả</option></select></div>
+        <div class="col-md-3"><label asp-for="TuNgay" class="form-label">Ngày tạo từ</label><input asp-for="TuNgay" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+        <div class="col-md-3"><label asp-for="DenNgay" class="form-label">Ngày tạo đến</label><input asp-for="DenNgay" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+        <div class="col-md-2"><button class="btn btn-primary">Xem</button><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
+    </div>
+</form>
+@if (Model.VaiTro is "GiaoVien" or "TruongBoMon" or "QuanTriVien")
+{
+    <h2 class="h4">Thư viện bài theo môn</h2>
+    <div class="table-responsive mb-4">
+    <table class="table">
+        <thead><tr><th>Môn học</th><th>Tổng</th><th>Nháp</th><th>Chờ duyệt</th><th>Yêu cầu sửa</th><th>Sẵn sàng</th><th>Ngừng sử dụng</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th></tr></thead>
+        <tbody>
+        @if (Model.Bai.Rows.Count == 0) { <tr><td colspan="10">Chưa có dữ liệu phù hợp.</td></tr> }
+        @foreach (DataRow row in Model.Bai.Rows)
+        {
+            <tr><td>@row["MaMon"] – @row["TenMon"]</td><td>@row["TongBai"]</td><td>@row["Nhap"]</td><td>@row["ChoDuyet"]</td><td>@row["YeuCauSua"]</td><td>@row["SanSang"]</td><td>@row["NgungSuDung"]</td><td>@row["Muc1"]</td><td>@row["Muc2"]</td><td>@row["Muc3"]</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+    <h2 class="h4">Đóng góp theo người soạn</h2>
+    <div class="table-responsive mb-4">
+    <table class="table">
+        <thead><tr><th>Người soạn</th><th>Tổng bài</th><th>Sẵn sàng</th><th>Chờ duyệt</th><th>Yêu cầu sửa</th></tr></thead>
+        <tbody>
+        @if (Model.DongGop.Rows.Count == 0) { <tr><td colspan="5">Chưa có dữ liệu phù hợp.</td></tr> }
+        @foreach (DataRow row in Model.DongGop.Rows)
+        { <tr><td>@row["TenDangNhap"]</td><td>@row["TongBai"]</td><td>@row["SanSang"]</td><td>@row["ChoDuyet"]</td><td>@row["YeuCauSua"]</td></tr> }
+        </tbody>
+    </table>
+    </div>
+}
+@if (Model.VaiTro is "KhaoThi" or "QuanTriVien")
+{
+    <h2 class="h4">Đề thi theo môn</h2>
+    <div class="table-responsive mb-4">
+    <table class="table">
+        <thead><tr><th>Môn học</th><th>Tổng đề</th><th>Nháp</th><th>Sẵn sàng in</th><th>Trạng thái khác</th><th>Tổng bài trong các đề</th></tr></thead>
+        <tbody>
+        @if (Model.De.Rows.Count == 0) { <tr><td colspan="6">Chưa có dữ liệu phù hợp.</td></tr> }
+        @foreach (DataRow row in Model.De.Rows)
+        { <tr><td>@row["MaMon"] – @row["TenMon"]</td><td>@row["TongDe"]</td><td>@row["Nhap"]</td><td>@row["SanSangIn"]</td><td>@row["Khac"]</td><td>@row["TongSoBai"]</td></tr> }
+        </tbody>
+    </table>
+    </div>
+}
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>

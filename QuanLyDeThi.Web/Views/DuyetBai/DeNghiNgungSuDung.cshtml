@@ -1,0 +1,62 @@
+@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Đề nghị ngừng sử dụng";
+}
+
+<div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+    <h1 class="mb-0">Đề nghị ngừng sử dụng</h1>
+    <a asp-controller="DuyetBai" asp-action="Index" class="btn btn-outline-secondary">Bài chờ duyệt</a>
+</div>
+
+@if (TempData["ThanhCong"] is string thongBao)
+{
+    <div class="alert alert-success" role="status">@thongBao</div>
+}
+@if (TempData["Loi"] is string loi)
+{
+    <div class="alert alert-danger" role="alert">@loi</div>
+}
+
+@if (Model.Rows.Count == 0)
+{
+    <p class="text-muted">Hiện chưa có đề nghị ngừng sử dụng chờ xử lý.</p>
+}
+else
+{
+    <p class="text-muted">Khi chấp thuận, bài sẽ bị loại khỏi nguồn tạo đề mới. Các đề đã tạo vẫn giữ nội dung đã lưu.</p>
+    <div class="d-grid gap-3">
+        @foreach (DataRow deNghi in Model.Rows)
+        {
+            var deNghiId = deNghi.Field<int>("DeNghiId");
+            var idLyDo = $"ly-do-{deNghiId}";
+            var tenChuong = deNghi["SoChuong"] is int soChuong ? $"Chương {soChuong} – {deNghi["TenChuong"]}" : null;
+
+            <article class="card p-4">
+                <h2 class="h5">Bài #@(deNghi["BaiId"]) · @(deNghi["MaMon"]) – @(deNghi["TenMon"])</h2>
+                @if (tenChuong is not null)
+                {
+                    <p class="text-muted mb-1">@tenChuong</p>
+                }
+                <p class="text-muted">@(deNghi["NguoiDeNghi"]) · @HienThi.GioVietNam(deNghi["NgayGui"])</p>
+                <p class="text-break">@(deNghi["TomTat"])</p>
+
+                <dl>
+                    <dt>Lý do đề nghị</dt>
+                    <dd class="text-break">@(deNghi["LyDo"])</dd>
+                </dl>
+
+                <form asp-controller="DuyetBai" asp-action="XuLyDeNghiNgungSuDung" asp-route-id="@deNghiId" method="post">
+                    <label for="@idLyDo" class="form-label">Ghi chú xử lý (bắt buộc khi từ chối)</label>
+                    <textarea id="@idLyDo" name="lyDo" class="form-control mb-3" maxlength="500" rows="2"></textarea>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="chapThuan" value="true" class="btn btn-primary">Chấp thuận</button>
+                        <button type="submit" name="chapThuan" value="false" class="btn btn-outline-danger">Từ chối</button>
+                        <a asp-controller="TraCuu" asp-action="BaiChiTiet" asp-route-id="@(deNghi["BaiId"])"
+                           class="btn btn-outline-secondary">Xem câu hỏi</a>
+                    </div>
+                </form>
+            </article>
+        }
+    </div>
+}

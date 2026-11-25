@@ -1,0 +1,64 @@
+@model QuanLyDeThi.Web.Models.DuyetBaiModel
+
+@{
+    ViewData["Title"] = "Duyệt bài";
+    var bai = Model.Bai;
+    var laTracNghiem = bai["LoaiBai"] as string == "TracNghiem";
+}
+
+<h1>Duyệt bài</h1>
+
+<section class="card p-4 mb-4">
+    <dl class="row">
+        <dt class="col-sm-3">Mã bài</dt>
+        <dd class="col-sm-9">@(bai["BaiId"])</dd>
+        <dt class="col-sm-3">Môn học</dt>
+        <dd class="col-sm-9">@(bai["MaMon"]) - @(bai["TenMon"])</dd>
+        <dt class="col-sm-3">Chương</dt>
+        <dd class="col-sm-9">@(bai["SoChuong"] is int soChuong ? $"Chương {soChuong} – {bai["TenChuong"]}" : "Chưa có chương")</dd>
+        <dt class="col-sm-3">Mức độ</dt>
+        <dd class="col-sm-9">@(bai["MucDo"])</dd>
+        <dt class="col-sm-3">Người soạn</dt>
+        <dd class="col-sm-9">@(bai["TenDangNhap"])</dd>
+        <dt class="col-sm-3">Lượt gửi</dt>
+        <dd class="col-sm-9">@Model.LuotGui</dd>
+        <dt class="col-sm-3">Loại bài</dt>
+        <dd class="col-sm-9">@HienThi.LoaiBai(bai["LoaiBai"] as string)</dd>
+    </dl>
+
+    <h2 class="h5">Nội dung bài</h2>
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["NoiDung"])</p>
+    @if (laTracNghiem)
+    {
+        @await Html.PartialAsync("_PhuongAnTracNghiem", bai)
+    }
+
+    <h2 class="h5">Đáp án</h2>
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["DapAn"])</p>
+
+    <h2 class="h5">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</h2>
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["HuongDanCham"])</p>
+</section>
+
+<form asp-controller="DuyetBai" asp-action="XuLy"
+      asp-route-id="@(bai["BaiId"])" method="post" class="card p-4">
+    <input asp-for="LuotGui" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    @if (bai["ChuongId"] is not int)
+    {
+        <div class="alert alert-info">
+            Bài này được gửi từ bản trước và chưa có chương.
+            Hãy yêu cầu Giáo viên bổ sung chương rồi gửi duyệt lại.
+        </div>
+    }
+
+    <label asp-for="LyDo" class="form-label">Lý do (bắt buộc khi yêu cầu sửa)</label>
+    <textarea asp-for="LyDo" maxlength="500" rows="3" class="form-control mb-3"></textarea>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="chapNhan" value="true" class="btn btn-primary">Duyệt bài</button>
+        <button type="submit" name="chapNhan" value="false" class="btn btn-outline-danger">Yêu cầu sửa</button>
+        <a asp-controller="DuyetBai" asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

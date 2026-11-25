@@ -1,0 +1,132 @@
+@model QuanLyDeThi.Web.Models.TongQuanVaiTroModel
+@using System.Security.Claims
+@using QuanLyDeThi.Web.Models
+@using QuanLyDeThi.Web.Security
+@{
+    var thaoTacChinh = Model.ThaoTac.FirstOrDefault();
+    var tenVaiTro = HienThi.VaiTro(User.FindFirst(ClaimTypes.Role)?.Value);
+}
+
+<div class="app-overview">
+    <header class="overview-heading night-hero">
+        <div class="night-hero-copy">
+            <p class="night-hero-greeting">Xin chào, <strong>@NguoiDungHienTai.LayTenHienThi(Context)</strong> · @tenVaiTro</p>
+            <h1>@Model.TieuDe</h1>
+            <p>@Model.PhamVi</p>
+            @if (thaoTacChinh is { } chinh)
+            {
+                <a class="btn btn-primary night-hero-action" asp-controller="@chinh.Controller" asp-action="@chinh.Action">
+                    @await Html.PartialAsync("_AppIcon", chinh.BieuTuong) @chinh.Nut
+                </a>
+            }
+        </div>
+    </header>
+
+    <section class="overview-stats" aria-label="Số liệu tổng quan">
+        @foreach (var muc in Model.ChiSo)
+        {
+            if (muc.Dich is { } dich)
+            {
+                <a class="overview-stat" data-tone="@muc.Mau" asp-controller="@dich.Controller" asp-action="@dich.Action"
+                   asp-route-trangThai="@dich.TrangThai" asp-route-biKhoa="@dich.BiKhoa">
+                    <span class="overview-stat-label">@muc.Ten<span class="overview-stat-icon">@await Html.PartialAsync("_AppIcon", muc.BieuTuong)</span></span>
+                    <strong class="overview-stat-number">@muc.GiaTri.ToString("N0")</strong>
+                </a>
+            }
+            else
+            {
+                <div class="overview-stat" data-tone="@muc.Mau">
+                    <span class="overview-stat-label">@muc.Ten<span class="overview-stat-icon">@await Html.PartialAsync("_AppIcon", muc.BieuTuong)</span></span>
+                    <strong class="overview-stat-number">@muc.GiaTri.ToString("N0")</strong>
+                </div>
+            }
+        }
+    </section>
+
+    <div class="overview-columns">
+        <section class="overview-panel" aria-labelledby="role-task-heading">
+            <div class="overview-panel-header">
+                <h2 id="role-task-heading">@Model.TieuDeViec</h2>
+                <a asp-controller="@Model.TatCaViec.Controller" asp-action="@Model.TatCaViec.Action"
+                   asp-route-biKhoa="@Model.TatCaViec.BiKhoa">@Model.TatCaViec.Ten</a>
+            </div>
+            @if (Model.Viec.Count == 0)
+            {
+                <p class="overview-empty">@Model.KhongCoViec</p>
+            }
+            else
+            {
+                <ul class="overview-task-list">
+                    @foreach (var muc in Model.Viec)
+                    {
+                        <li class="overview-task" data-tone="@muc.Mau">
+                            <span class="overview-task-icon">@await Html.PartialAsync("_AppIcon", muc.BieuTuong)</span>
+                            <div><strong class="overview-task-summary">@muc.TieuDe</strong><span class="overview-muted">@muc.MoTa</span></div>
+                            <a class="btn btn-outline-secondary btn-sm" asp-controller="@muc.Dich.Controller" asp-action="@muc.Dich.Action"
+                               asp-route-id="@muc.Dich.Id" aria-label="@muc.Dich.Ten — @muc.TieuDe">@muc.Dich.Ten</a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="overview-panel" aria-labelledby="role-status-heading">
+            <div class="overview-panel-header"><h2 id="role-status-heading">@Model.TieuDeBieuDo</h2></div>
+            <div class="overview-chart">
+                <div class="overview-ring" style="background: @Model.VongTrangThai" aria-hidden="true">
+                    <div class="overview-ring-center"><strong>@Model.TongBieuDo.ToString("N0")</strong><span>@Model.DonVi</span></div>
+                </div>
+                <ul class="overview-legend" aria-label="Số lượng theo trạng thái">
+                    @foreach (var muc in Model.TrangThais)
+                    {
+                        <li><span><i class="overview-dot" data-tone="@muc.Mau" aria-hidden="true"></i>@muc.Ten</span><strong>@muc.SoBai.ToString("N0")</strong></li>
+                    }
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <div class="overview-columns">
+        <section class="overview-panel" aria-labelledby="role-activity-heading">
+            <div class="overview-panel-header">
+                <h2 id="role-activity-heading">Hoạt động gần đây</h2>
+                <a asp-controller="LichSu" asp-action="Index">Xem lịch sử</a>
+            </div>
+            @if (Model.HoatDong.Count == 0)
+            {
+                <p class="overview-empty">Chưa có hoạt động nào được ghi lại.</p>
+            }
+            else
+            {
+                <ul class="overview-activity-list">
+                    @foreach (var muc in Model.HoatDong)
+                    {
+                        <li>
+                            <span class="overview-dot" aria-hidden="true"></span>
+                            <div>
+                                <strong>@muc.TieuDe</strong>
+                                @if (muc.TomTat.Length > 0)
+                                {
+                                    <span class="overview-activity-summary">@muc.TomTat</span>
+                                }
+                                <span class="overview-muted">@muc.NguoiThucHien</span>
+                            </div>
+                            <span class="overview-muted overview-time">@muc.ThoiDiem</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+        <section class="overview-panel" aria-labelledby="role-shortcuts-heading">
+            <div class="overview-panel-header"><h2 id="role-shortcuts-heading">Thao tác nhanh</h2></div>
+            <div class="overview-shortcuts">
+                @foreach (var muc in Model.ThaoTac.Skip(1))
+                {
+                    <a class="btn btn-outline-secondary" asp-controller="@muc.Controller" asp-action="@muc.Action">
+                        @muc.Nut @await Html.PartialAsync("_AppIcon", muc.BieuTuong)
+                    </a>
+                }
+            </div>
+        </section>
+    </div>
+</div>

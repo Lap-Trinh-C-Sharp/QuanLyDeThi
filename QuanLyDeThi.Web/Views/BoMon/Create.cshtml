@@ -1,0 +1,12 @@
+@model QuanLyDeThi.Web.Models.BoMonModel
+@{
+    var sua = Model.BoMonId.HasValue;
+    ViewData["Title"] = sua ? "Sửa bộ môn" : "Thêm bộ môn";
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@(sua ? "Edit" : "Create")" asp-route-id="@Model.BoMonId" method="post" class="card p-4">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <label asp-for="TenBoMon" class="form-label">Tên bộ môn</label>
+    <input asp-for="TenBoMon" class="form-control mb-3" maxlength="100" required />
+    <div class="d-flex gap-2"><button class="btn btn-primary">Lưu</button><a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div>
+</form>

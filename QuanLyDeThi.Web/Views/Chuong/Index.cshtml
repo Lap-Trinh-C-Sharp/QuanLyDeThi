@@ -1,0 +1,71 @@
+@model QuanLyDeThi.Web.Models.ChuongDanhSachModel
+
+@{
+    ViewData["Title"] = "Quản lý chương";
+}
+
+<h1>Quản lý chương</h1>
+
+@if (TempData["ThanhCong"] is string thongBao)
+{
+    <div class="alert alert-success" role="status">@thongBao</div>
+}
+@if (TempData["Loi"] is string loi)
+{
+    <div class="alert alert-danger" role="alert">@loi</div>
+}
+
+<form asp-controller="Chuong" asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-7">
+        <label asp-for="MonHocId" class="form-label">Môn học</label>
+        <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select">
+            <option value="">Tất cả môn học</option>
+        </select>
+    </div>
+    <div class="col-md-5">
+        <button type="submit" class="btn btn-primary">Lọc</button>
+        <a asp-controller="Chuong" asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+    </div>
+</form>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-controller="Chuong" asp-action="Create" asp-route-monHocId="@Model.MonHocId"
+       class="btn btn-primary">Thêm chương</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Môn học</th>
+                <th scope="col">Số chương</th>
+                <th scope="col">Tên chương</th>
+                <th scope="col">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.DanhSach.Rows.Count == 0)
+            {
+                <tr><td colspan="4">Chưa có chương thuộc bộ lọc này.</td></tr>
+            }
+            @foreach (System.Data.DataRow chuong in Model.DanhSach.Rows)
+            {
+                <tr>
+                    <td>@(chuong["MaMon"]) - @(chuong["TenMon"])</td>
+                    <td>@(chuong["SoChuong"])</td>
+                    <td>@(chuong["TenChuong"])</td>
+                    <td>
+                        <a asp-controller="Chuong" asp-action="Edit" asp-route-id="@(chuong["ChuongId"])"
+                           class="btn btn-outline-primary btn-sm">Sửa</a>
+                        <form asp-controller="Chuong" asp-action="Delete" asp-route-id="@(chuong["ChuongId"])"
+                              method="post" class="d-inline" onsubmit="return confirm('Bạn muốn xóa chương này?');">
+                            <input type="hidden" name="monHocId" value="@Model.MonHocId" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

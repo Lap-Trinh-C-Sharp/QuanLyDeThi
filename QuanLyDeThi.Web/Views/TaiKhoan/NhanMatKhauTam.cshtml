@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Quên mật khẩu";
+}
+
+<section class="app-login" aria-labelledby="tieu-de-quen-mat-khau">
+    <div class="app-login-card">
+        <h1 id="tieu-de-quen-mat-khau">Quên mật khẩu</h1>
+        <p class="app-muted">Nhập tên đăng nhập. Mã đặt lại sẽ được gửi đến email đã đăng ký.</p>
+        @if (ViewData["Loi"] is string loi)
+        {
+            <div class="alert alert-danger" role="alert">@loi</div>
+        }
+        <form asp-controller="TaiKhoan" asp-action="QuenMatKhau" method="post">
+            <div class="mb-3">
+                <label for="tenDangNhap" class="form-label">Tên đăng nhập</label>
+                <input id="tenDangNhap" name="tenDangNhap" maxlength="50" class="form-control"
+                       autocomplete="username" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Gửi mã đặt lại</button>
+        </form>
+        <a asp-controller="TaiKhoan" asp-action="DatLaiMatKhau" class="btn btn-outline-primary w-100 mt-3">Tôi đã có mã</a>
+        <a asp-controller="TaiKhoan" asp-action="DangNhap" class="btn btn-link w-100 mt-2">Quay lại đăng nhập</a>
+    </div>
+</section>

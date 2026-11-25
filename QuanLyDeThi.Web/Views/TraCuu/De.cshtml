@@ -1,0 +1,53 @@
+@model QuanLyDeThi.Web.Models.TraCuuDeModel
+@using QuanLyDeThi.Web.Models
+@{
+    ViewData["Title"] = "Tra cứu đề của tôi";
+}
+<h1>Tra cứu đề của tôi</h1>
+<p>Ngày tạo được lọc theo giờ Việt Nam, bao gồm cả ngày kết thúc.</p>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<form asp-action="De" method="get" class="card p-3 mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4"><label asp-for="TuKhoa" class="form-label">Tên đề, mã hoặc tên môn</label><input asp-for="TuKhoa" type="search" maxlength="150" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="MonHocId" class="form-label">Môn học</label><select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select"><option value="">Tất cả</option></select></div>
+        <div class="col-md-4">
+            <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+            <select asp-for="TrangThai" class="form-select">
+                <option value="">Tất cả</option>
+                <option value="Nhap">Nháp</option>
+                <option value="SanSangIn">Sẵn sàng in</option>
+                <option value="ChoDuyet">Chờ duyệt theo luồng cũ</option>
+                <option value="DaDuyet">Đã duyệt theo luồng cũ</option>
+                <option value="YeuCauSua">Yêu cầu sửa theo luồng cũ</option>
+            </select>
+        </div>
+        <div class="col-md-4"><label asp-for="TuNgay" class="form-label">Ngày tạo từ</label><input asp-for="TuNgay" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="DenNgay" class="form-label">Ngày tạo đến</label><input asp-for="DenNgay" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+        <div class="col-md-4"><button class="btn btn-primary">Tìm</button><a asp-action="De" class="btn btn-outline-secondary">Xóa lọc</a><a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a></div>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Mã đề</th><th>Tên đề</th><th>Môn học</th><th>Số bài</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @if (Model.Bang.Rows.Count == 0)
+            {
+                <tr><td colspan="6">Chưa có đề phù hợp với bộ lọc.</td></tr>
+            }
+            @foreach (System.Data.DataRow row in Model.Bang.Rows)
+            {
+                <tr>
+                    <td>@row["DeThiId"]</td>
+                    <td>@row["TenDe"]<small class="d-block text-muted">@HienThi.LoaiBai(row["LoaiDe"] as string)</small></td>
+                    <td>@row["MaMon"] – @row["TenMon"]</td>
+                    <td>@row["SoBai"]</td>
+                    <td>@((bool)row["NguonDaDuyet"] ? DeThiXemTruocModel.TenTrangThai(row["TrangThai"] as string) : "Đề cũ")</td>
+                    <td class="text-nowrap">
+                        <a asp-controller="DeThi" asp-action="XemTruoc" asp-route-id="@row["DeThiId"]" class="btn btn-outline-primary btn-sm">Xem đề</a>
+                        <a asp-controller="LichSu" asp-action="De" asp-route-id="@row["DeThiId"]" class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

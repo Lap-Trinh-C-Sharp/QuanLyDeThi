@@ -1,0 +1,10 @@
+@model System.Data.DataRow
+<ul class="list-unstyled mb-3">
+    @foreach (var kyHieu in new[] { "A", "B", "C", "D" })
+    {
+        <li class="mb-2">
+            <strong>@(kyHieu).</strong>
+            <span style="white-space: pre-wrap; overflow-wrap: anywhere;">@(Model[$"PhuongAn{kyHieu}"] as string ?? "Chưa nhập")</span>
+        </li>
+    }
+</ul>

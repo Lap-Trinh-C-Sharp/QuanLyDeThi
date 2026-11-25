@@ -1,0 +1,129 @@
+﻿@using System.Security.Claims
+@using QuanLyDeThi.Web.Models
+@using QuanLyDeThi.Web.Security
+@{
+    var daDangNhap = User.Identity?.IsAuthenticated == true;
+    var vaiTro = User.FindFirst(ClaimTypes.Role)?.Value;
+    var tenHienThi = NguoiDungHienTai.LayTenHienThi(Context);
+    var chucNang = DieuHuongUngDung.LayChucNang(vaiTro);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var id = ViewContext.RouteData.Values["id"];
+    var trangChu = controller.Equals("Home", StringComparison.OrdinalIgnoreCase) && action.Equals("Index", StringComparison.OrdinalIgnoreCase);
+    var mucHienTai = chucNang.FirstOrDefault(m => DieuHuongUngDung.DangChon(m, controller, action));
+    var tieuDe = ViewData["Title"]?.ToString() ?? "Quản lý đề thi";
+    var veController = "Home";
+    var veAction = "Index";
+    object? veId = null;
+    if (action is "Create" or "Edit" or "ChiTiet") { veController = controller; }
+    if (controller == "DeThi" && action != "Index") { veController = "DeThi"; veAction = "DanhSach"; }
+    if (controller == "DeThi" && action is "InDe" or "InDapAn") { veController = "DeThi"; veAction = "XemTruoc"; veId = id; }
+    if (controller == "TraCuu" && action == "BaiChiTiet") { veController = "TraCuu"; veAction = "Bai"; }
+    if (controller == "LichSu" && action == "Bai") { veController = "TraCuu"; veAction = "Bai"; }
+    if (controller == "LichSu" && action == "De") { veController = "DeThi"; veAction = "XemTruoc"; veId = id; }
+}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@tieuDe - Quản lý đề thi</title>
+    <script src="~/js/chu-de-giao-dien.js" asp-append-version="true"></script>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/QuanLyDeThi.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/quan-ly-de-thi.css" asp-append-version="true" />
+    @if (daDangNhap && trangChu)
+    {
+        <link rel="stylesheet" href="~/css/tong-quan.css" asp-append-version="true" />
+    }
+    <link rel="stylesheet" href="~/css/giao-dien-ngay-dem.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/giao-dien-dem.css" asp-append-version="true" />
+</head>
+<body class="app-shell @(daDangNhap ? "app-authenticated" : "app-anonymous")"
+      data-app-user="@(daDangNhap ? User.FindFirst(ClaimTypes.NameIdentifier)?.Value : null)"
+      data-app-base="@Url.Content("~/")" data-app-home="@trangChu.ToString().ToLowerInvariant()">
+    <a class="app-skip-link" href="#noi-dung">Chuyển đến nội dung chính</a>
+    <div class="app-layout">
+        @if (daDangNhap)
+        {
+            <aside id="app-sidebar" class="app-sidebar" aria-label="Menu chức năng">
+                <a class="app-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="app-brand-mark">@await Html.PartialAsync("_AppIcon", "file")</span>
+                    <span>Quản lý đề thi</span>
+                </a>
+                <nav class="app-side-nav" aria-label="Điều hướng chính">
+                    <a class="app-side-link" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(trangChu ? "page" : null)">
+                        @await Html.PartialAsync("_AppIcon", "home")<span>Tổng quan</span>
+                    </a>
+                    @foreach (var muc in chucNang)
+                    {
+                        <a class="app-side-link" asp-area="" asp-controller="@muc.Controller" asp-action="@muc.Action"
+                           aria-current="@(DieuHuongUngDung.DangChon(muc, controller, action) ? "page" : null)">
+                            @await Html.PartialAsync("_AppIcon", muc.BieuTuong)<span>@muc.Ten</span>
+                        </a>
+                    }
+                </nav>
+                <div class="app-sidebar-note"><span class="app-presence-dot"></span><span>@HienThi.VaiTro(vaiTro)</span></div>
+            </aside>
+        }
+        <div class="app-workspace">
+            <header class="app-header">
+                <div class="app-header-inner">
+                    @if (daDangNhap)
+                    {
+                        <div class="app-header-location">
+                            <button type="button" class="app-menu-toggle btn btn-outline-secondary" data-app-menu aria-controls="app-sidebar" aria-expanded="false" aria-label="Mở menu chức năng" hidden>@await Html.PartialAsync("_AppIcon", "menu")</button>
+                            <span class="app-header-title">@(trangChu ? "Tổng quan" : mucHienTai?.Ten ?? tieuDe)</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="app-brand"><span class="app-brand-mark">@await Html.PartialAsync("_AppIcon", "file")</span>Quản lý đề thi</span>
+                    }
+                    <div class="app-header-account">
+                        @if (daDangNhap)
+                        {
+                            <div class="app-account-name">
+                                <strong title="@tenHienThi">@tenHienThi</strong>
+                                <small>@HienThi.VaiTro(vaiTro)</small>
+                            </div>
+                        }
+                        <button type="button" class="btn btn-outline-secondary app-theme-toggle" data-app-theme-toggle hidden>
+                            <span data-app-theme-icon aria-hidden="true"></span>
+                            <span data-app-theme-label></span>
+                        </button>
+                        @if (daDangNhap)
+                        {
+                            <form asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat" method="post" data-app-signout>
+                                <button type="submit" class="btn btn-outline-primary app-logout">@await Html.PartialAsync("_AppIcon", "logout")<span>Đăng xuất</span></button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </header>
+            <main id="noi-dung" class="app-main" tabindex="-1">
+                @if (daDangNhap && !trangChu)
+                {
+                    <div class="app-page-navigation an-khi-in">
+                        <a class="btn app-back-button" asp-area="" asp-controller="@veController" asp-action="@veAction" asp-route-id="@veId" data-app-back>
+                            @await Html.PartialAsync("_AppIcon", "back")<span>Quay lại</span>
+                        </a>
+                        <nav class="app-breadcrumb" aria-label="Đường dẫn trang">
+                            <a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">@tieuDe</span>
+                        </nav>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+            <footer class="app-footer"><span>&copy; @System.DateTime.Now.Year Hệ thống quản lý đề thi</span></footer>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/dieu-huong-ung-dung.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,173 @@
+﻿@using System.Data
+@model DataTable
+
+@{
+    ViewData["Title"] = "Bài của tôi";
+    var laTracNghiem = (string?)ViewData["LoaiBai"] == "TracNghiem";
+    var loaiBai = laTracNghiem ? "TracNghiem" : "TuLuan";
+    var monHocs = Model.Rows.Cast<DataRow>()
+        .GroupBy(bai => (MaMon: bai.Field<string>("MaMon"), TenMon: bai.Field<string>("TenMon")))
+        .OrderBy(mon => mon.Key.TenMon)
+        .ThenBy(mon => mon.Key.MaMon)
+        .ToArray();
+}
+
+<section class="library-page" aria-labelledby="library-title">
+    <header class="library-header">
+        <div>
+            <h1 id="library-title">Bài của tôi</h1>
+            @if (monHocs.Length > 0)
+            {
+                <p class="library-total">@monHocs.Length môn học <span aria-hidden="true">·</span> @Model.Rows.Count bài</p>
+            }
+        </div>
+        <div class="library-toolbar">
+            <a asp-controller="BaiThuVien" asp-action="Create" asp-route-loaiBai="@loaiBai" class="btn btn-primary">
+                @await Html.PartialAsync("_AppIcon", "plus") Thêm bài
+            </a>
+            <a asp-controller="TraCuu" asp-action="Bai" asp-route-loaiBai="@loaiBai" class="btn btn-outline-primary">
+                @await Html.PartialAsync("_AppIcon", "search") Tìm kiếm và lọc bài
+            </a>
+        </div>
+    </header>
+
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Loại câu hỏi trong thư viện">
+        <a asp-action="Index" asp-route-loaiBai="TuLuan"
+           aria-current="@(!laTracNghiem ? "page" : null)" class="btn @(!laTracNghiem ? "btn-primary" : "btn-outline-primary")">Tự luận</a>
+        <a asp-action="Index" asp-route-loaiBai="TracNghiem"
+           aria-current="@(laTracNghiem ? "page" : null)" class="btn @(laTracNghiem ? "btn-primary" : "btn-outline-primary")">Trắc nghiệm</a>
+    </nav>
+
+    @if (TempData["ThanhCong"] is string thongBao)
+    {
+        <div class="alert alert-success" role="status">@thongBao</div>
+    }
+    @if (TempData["Loi"] is string loi)
+    {
+        <div class="alert alert-danger" role="alert">@loi</div>
+    }
+
+    @if (monHocs.Length == 0)
+    {
+        <div class="library-empty">
+            <span class="library-subject-icon">@await Html.PartialAsync("_AppIcon", "book")</span>
+            <p>Bạn chưa có bài @(laTracNghiem ? "trắc nghiệm" : "tự luận").</p>
+        </div>
+    }
+    else
+    {
+        <div class="library-subjects">
+            @foreach (var monHoc in monHocs)
+            {
+                var chuongs = monHoc
+                    .GroupBy(bai => (SoChuong: bai.Field<int?>("SoChuong"), TenChuong: bai.Field<string>("TenChuong")))
+                    .OrderBy(chuong => chuong.Key.SoChuong ?? int.MaxValue)
+                    .ToArray();
+                var soChuong = chuongs.Count(chuong => chuong.Key.SoChuong.HasValue);
+
+                <details class="library-subject">
+                    <summary class="library-subject-trigger">
+                        <span class="library-subject-icon">@await Html.PartialAsync("_AppIcon", "book")</span>
+                        <span class="library-subject-label">
+                            <strong>@monHoc.Key.TenMon</strong>
+                            <span class="library-subject-code">@monHoc.Key.MaMon</span>
+                        </span>
+                        <span class="library-count">
+                            @if (soChuong > 0)
+                            {
+                                <span class="library-chapter-count">@soChuong chương</span>
+                            }
+                            <span>@monHoc.Count() bài</span>
+                        </span>
+                        <span class="library-chevron" aria-hidden="true"></span>
+                    </summary>
+
+                    <div class="library-chapters">
+                        @foreach (var chuong in chuongs)
+                        {
+                            var tenChuong = chuong.Key.SoChuong is int so
+                                ? $"Chương {so} – {chuong.Key.TenChuong}"
+                                : "Chưa có chương";
+
+                            <details class="library-chapter">
+                                <summary class="library-chapter-trigger">
+                                    <span class="library-chapter-title">@tenChuong</span>
+                                    <span class="library-count"><span>@chuong.Count() bài</span></span>
+                                    <span class="library-chevron" aria-hidden="true"></span>
+                                </summary>
+
+                                <ul class="library-questions" role="list">
+                                    @foreach (var bai in chuong)
+                                    {
+                                        var baiId = bai.Field<int>("BaiId");
+                                        var trangThai = bai.Field<string>("TrangThai");
+                                        var chapThuan = bai.Field<bool?>("ChapThuan");
+                                        var dangChoNgung = bai.Field<int?>("DeNghiId").HasValue && chapThuan is null;
+                                        var tenTrangThai = trangThai switch
+                                        {
+                                            "Nhap" => "Nháp",
+                                            "ChoDuyet" => "Chờ duyệt",
+                                            "YeuCauSua" => "Yêu cầu sửa",
+                                            "SanSang" => "Sẵn sàng",
+                                            "NgungSuDung" => "Ngừng sử dụng",
+                                            _ => "Chưa xác định"
+                                        };
+
+                                        <li class="library-question">
+                                            <div class="library-question-body">
+                                                <div class="library-question-meta">
+                                                    <strong>Bài #@baiId</strong>
+                                                    <span class="library-level">Mức @bai["MucDo"]</span>
+                                                    <span class="library-status" data-status="@trangThai">@tenTrangThai</span>
+                                                    @if (dangChoNgung)
+                                                    {
+                                                        <span class="library-status" data-status="ChoDuyet">Đề nghị ngừng sử dụng đang chờ</span>
+                                                    }
+                                                </div>
+                                                <p class="library-summary">@(bai.Field<string>("TomTat") ?? "Chưa nhập nội dung.")</p>
+                                                @if (trangThai == "YeuCauSua" && bai.Field<string>("LyDoYeuCauSua") is { } lyDo)
+                                                {
+                                                    <p class="library-feedback"><strong>Lý do yêu cầu sửa</strong> @lyDo</p>
+                                                }
+                                                @if (chapThuan == false)
+                                                {
+                                                    <p class="library-feedback">
+                                                        <strong>Đề nghị ngừng sử dụng bị từ chối</strong> @(bai.Field<string>("LyDoXuLy"))
+                                                    </p>
+                                                }
+                                            </div>
+
+                                            <div class="library-question-actions" role="group" aria-label="Thao tác bài @baiId">
+                                                <a asp-controller="TraCuu" asp-action="BaiChiTiet" asp-route-id="@baiId"
+                                                   class="btn btn-outline-secondary btn-sm">Xem</a>
+                                                <a asp-controller="LichSu" asp-action="Bai" asp-route-id="@baiId"
+                                                   class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+                                                @if (trangThai is "Nhap" or "YeuCauSua")
+                                                {
+                                                    <a asp-controller="BaiThuVien" asp-action="Edit" asp-route-id="@baiId"
+                                                       class="btn btn-outline-primary btn-sm">Sửa</a>
+                                                }
+                                                @if (bai.Field<bool>("CoTheXoa"))
+                                                {
+                                                    <form asp-controller="BaiThuVien" asp-action="Delete" asp-route-id="@baiId"
+                                                          asp-route-loaiBai="@loaiBai" method="post" onsubmit="return confirm('Bạn muốn xóa bài nháp này?');">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                                                    </form>
+                                                }
+                                                @if (trangThai == "SanSang" && !dangChoNgung)
+                                                {
+                                                    <a asp-controller="BaiThuVien" asp-action="DeNghiNgungSuDung" asp-route-id="@baiId"
+                                                       class="btn btn-outline-primary btn-sm">Đề nghị ngừng sử dụng</a>
+                                                }
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            </details>
+                        }
+                    </div>
+                </details>
+            }
+        </div>
+    }
+</section>
