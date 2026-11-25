@@ -1,0 +1,81 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Danh sách môn học";
+    var tuKhoa = ViewData["TuKhoa"] as string ?? "";
+}
+
+<h1>Danh sách môn học</h1>
+
+@if (TempData["ThanhCong"] is string thongBao)
+{
+    <div class="alert alert-success" role="status">@thongBao</div>
+}
+
+@if (TempData["Loi"] is string loi)
+{
+    <div class="alert alert-danger" role="alert">@loi</div>
+}
+
+<form asp-controller="MonHoc" asp-action="Index"
+      method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-6">
+        <label for="tuKhoa" class="form-label">Mã hoặc tên môn</label>
+        <input id="tuKhoa" name="tuKhoa" value="@tuKhoa"
+               type="search" maxlength="150" class="form-control" />
+    </div>
+
+    <div class="col-md-auto">
+        <button type="submit" class="btn btn-primary">Tìm</button>
+        <a asp-controller="MonHoc" asp-action="Index"
+           class="btn btn-outline-secondary">Xóa lọc</a>
+    </div>
+</form>
+
+<a asp-controller="MonHoc" asp-action="Create" class="btn btn-primary mb-3">
+    Thêm môn học
+</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Mã môn</th>
+            <th>Tên môn</th>
+            <th>Số tín chỉ</th>
+            <th>Bộ môn</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Rows.Count == 0)
+        {
+            <tr>
+                <td colspan="5">Không tìm thấy môn học.</td>
+            </tr>
+        }
+
+        @foreach (System.Data.DataRow row in Model.Rows)
+        {
+            <tr>
+                <td>@(row["MaMon"])</td>
+                <td>@(row["TenMon"])</td>
+                <td>@(row["SoTinChi"])</td>
+                <td>@(row["TenBoMon"])</td>
+                <td>
+                    <a asp-controller="MonHoc" asp-action="Edit"
+                       asp-route-id="@(row["MonHocId"])"
+                       class="btn btn-outline-primary btn-sm">Sửa</a>
+
+                    <form asp-controller="MonHoc" asp-action="Delete"
+                          asp-route-id="@(row["MonHocId"])"
+                          method="post" class="d-inline"
+                          onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Xóa
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

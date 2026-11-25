@@ -1,0 +1,86 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Bài của tôi";
+}
+
+<h1>Bài của tôi</h1>
+
+@if (TempData["ThanhCong"] is string thongBao)
+{
+    <div class="alert alert-success" role="status">@thongBao</div>
+}
+@if (TempData["Loi"] is string loi)
+{
+    <div class="alert alert-danger" role="alert">@loi</div>
+}
+
+<a asp-controller="BaiThuVien" asp-action="Create" class="btn btn-primary mb-3">Thêm bài</a>
+<a asp-controller="TraCuu" asp-action="Bai" class="btn btn-outline-primary mb-3">Tìm kiếm và lọc bài</a>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>Bạn chưa có bài nào trong thư viện.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Mã bài</th>
+                <th scope="col">Môn học</th>
+                <th scope="col">Chương</th>
+                <th scope="col">Mức độ</th>
+                <th scope="col">Nội dung tóm tắt</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow row in Model.Rows)
+            {
+                var trangThai = row["TrangThai"] as string;
+                var tenTrangThai = trangThai switch
+                {
+                    "Nhap" => "Nháp",
+                    "ChoDuyet" => "Chờ duyệt",
+                    "YeuCauSua" => "Yêu cầu sửa",
+                    "SanSang" => "Sẵn sàng",
+                    "NgungSuDung" => "Ngừng sử dụng",
+                    _ => "Chưa xác định"
+                };
+
+                <tr>
+                    <td>@(row["BaiId"])</td>
+                    <td>@(row["MaMon"]) - @(row["TenMon"])</td>
+                    <td>@(row["SoChuong"] is int soChuong ? $"Chương {soChuong} – {row["TenChuong"]}" : "Chưa có chương")</td>
+                    <td>@(row["MucDo"])</td>
+                    <td>@(row["TomTat"] as string ?? "Chưa nhập")</td>
+                    <td>
+                        <span class="text-nowrap">@tenTrangThai</span>
+                        @if (trangThai == "YeuCauSua" && row["LyDoYeuCauSua"] is string lyDo)
+                        {
+                            <small class="d-block text-muted">@lyDo</small>
+                        }
+                    </td>
+                    <td>
+                        <a asp-controller="TraCuu" asp-action="BaiChiTiet" asp-route-id="@(row["BaiId"])"
+                           class="btn btn-outline-secondary btn-sm">Xem</a>
+                        <a asp-controller="LichSu" asp-action="Bai" asp-route-id="@(row["BaiId"])"
+                           class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+                        @if (trangThai is "Nhap" or "YeuCauSua")
+                        {
+                            <a asp-controller="BaiThuVien" asp-action="Edit"
+                               asp-route-id="@(row["BaiId"])"
+                               class="btn btn-outline-primary btn-sm">Sửa</a>
+                        }
+                        <form asp-controller="BaiThuVien" asp-action="Delete" asp-route-id="@(row["BaiId"])"
+                              method="post" class="d-inline" onsubmit="return confirm('Xóa bài này nếu chưa được dùng trong đề?');">
+                            <button class="btn btn-outline-danger btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

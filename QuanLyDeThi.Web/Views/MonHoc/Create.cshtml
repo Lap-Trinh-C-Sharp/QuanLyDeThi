@@ -1,0 +1,45 @@
+﻿@model QuanLyDeThi.Web.Models.MonHocCreateModel
+
+@{
+    var dangSua = Model.MonHocId.HasValue;
+    var tenAction = dangSua ? "Edit" : "Create";
+    var tieuDe = dangSua ? "Sửa môn học" : "Thêm môn học";
+    ViewData["Title"] = tieuDe;
+}
+
+<h1>@tieuDe</h1>
+
+<form asp-controller="MonHoc"
+      asp-action="@tenAction"
+      asp-route-id="@Model.MonHocId"
+      method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="MaMon" class="form-label">Mã môn</label>
+        <input asp-for="MaMon" class="form-control" maxlength="20" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TenMon" class="form-label">Tên môn</label>
+        <input asp-for="TenMon" class="form-control" maxlength="150" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SoTinChi" class="form-label">Số tín chỉ</label>
+        <input asp-for="SoTinChi" class="form-control" type="number" min="1" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BoMonId" class="form-label">Bộ môn</label>
+        <select asp-for="BoMonId" asp-items="Model.BoMons"
+                class="form-select" disabled>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-controller="MonHoc" asp-action="Index" class="btn btn-outline-secondary">
+        Quay lại
+    </a>
+</form>

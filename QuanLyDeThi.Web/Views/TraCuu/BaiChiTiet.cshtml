@@ -1,0 +1,29 @@
+@model System.Data.DataRow
+@using QuanLyDeThi.Web.Models
+@{ ViewData["Title"] = "Chi tiết bài thư viện"; }
+<h1>Chi tiết bài thư viện</h1>
+<section class="card p-4">
+    <dl class="row">
+        <dt class="col-sm-3">Mã bài</dt><dd class="col-sm-9">@Model["BaiId"]</dd>
+        <dt class="col-sm-3">Môn học</dt><dd class="col-sm-9">@Model["MaMon"] – @Model["TenMon"]</dd>
+        <dt class="col-sm-3">Chương</dt><dd class="col-sm-9">@(Model["SoChuong"] is int c ? $"Chương {c} – {Model["TenChuong"]}" : "Chưa phân chương")</dd>
+        <dt class="col-sm-3">Mức độ</dt><dd class="col-sm-9">@Model["MucDo"]</dd>
+        <dt class="col-sm-3">Người soạn</dt><dd class="col-sm-9">@Model["TenDangNhap"]</dd>
+        <dt class="col-sm-3">Trạng thái</dt><dd class="col-sm-9">@HienThi.TrangThaiBai(Model["TrangThai"] as string)</dd>
+    </dl>
+    @if (Model["LyDoYeuCauSua"] is string lyDo)
+    {
+        <p class="alert alert-warning">@lyDo</p>
+    }
+    <h2 class="h5">Nội dung</h2><p style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model["NoiDung"]</p>
+    <h2 class="h5">Đáp án</h2><p style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model["DapAn"]</p>
+    <h2 class="h5">Hướng dẫn chấm</h2><p style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model["HuongDanCham"]</p>
+</section>
+<div class="d-flex flex-wrap gap-2 mt-3">
+    <a asp-controller="LichSu" asp-action="Bai" asp-route-id="@Model["BaiId"]" class="btn btn-outline-primary">Lịch sử bài</a>
+    @if (User.IsInRole("GiaoVien") && (Model["TrangThai"] as string is "Nhap" or "YeuCauSua"))
+    {
+        <a asp-controller="BaiThuVien" asp-action="Edit" asp-route-id="@Model["BaiId"]" class="btn btn-primary">Sửa bài</a>
+    }
+    <a asp-action="Bai" class="btn btn-outline-secondary">Tra cứu bài</a>
+</div>

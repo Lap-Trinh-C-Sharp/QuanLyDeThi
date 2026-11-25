@@ -1,0 +1,150 @@
+@model QuanLyDeThi.Web.Models.TongQuanGiaoVienModel
+@using QuanLyDeThi.Web.Models
+@using QuanLyDeThi.Web.Security
+@{
+    var canSua = Model.DemTrangThai("YeuCauSua");
+    var banNhap = Model.DemTrangThai("Nhap");
+    var mucChinh = new[]
+    {
+        (Ten: "Tổng bài của tôi", SoBai: Model.TongBai, Ma: "", Mau: "all", Icon: "book", GhiChu: $"Trong {Model.SoMon} môn học"),
+        (Ten: "Đã duyệt", SoBai: Model.DemTrangThai("SanSang"), Ma: "SanSang", Mau: "ready", Icon: "check", GhiChu: "Sẵn sàng đưa vào đề"),
+        (Ten: "Chờ duyệt", SoBai: Model.DemTrangThai("ChoDuyet"), Ma: "ChoDuyet", Mau: "pending", Icon: "history", GhiChu: "Đã gửi Trưởng bộ môn"),
+        (Ten: "Yêu cầu sửa", SoBai: canSua, Ma: "YeuCauSua", Mau: "returned", Icon: "file", GhiChu: "Có phản hồi cần xử lý")
+    };
+    var nhomViec = new[]
+    {
+        (Ma: "YeuCauSua", Lop: "returned", Ten: "Yêu cầu sửa", Nut: "Sửa bài", SoBai: canSua, Trong: "Bạn chưa có bài bị yêu cầu sửa."),
+        (Ma: "Nhap", Lop: "draft", Ten: "Bản nháp", Nut: "Soạn tiếp", SoBai: banNhap, Trong: "Bạn chưa có bản nháp.")
+    };
+}
+<div class="app-overview teacher-overview">
+    <header class="overview-heading night-hero">
+        <div class="night-hero-copy">
+            <p class="night-hero-greeting">Xin chào, <strong>@NguoiDungHienTai.LayTenHienThi(Context)</strong> · Giáo viên</p>
+            <h1>Tổng quan công việc</h1>
+            <a class="btn btn-primary night-hero-action" asp-controller="BaiThuVien" asp-action="Create">
+                @await Html.PartialAsync("_AppIcon", "plus") Thêm bài
+            </a>
+        </div>
+    </header>
+
+    <section class="overview-stats" aria-label="Thống kê bài của tôi">
+        @foreach (var muc in mucChinh)
+        {
+            <a class="overview-stat" data-tone="@muc.Mau"
+               asp-controller="TraCuu" asp-action="Bai" asp-route-trangThai="@(muc.Ma.Length > 0 ? muc.Ma : null)">
+                <span class="overview-stat-label">@muc.Ten<span class="overview-stat-icon">@await Html.PartialAsync("_AppIcon", muc.Icon)</span></span>
+                <strong class="overview-stat-number">@muc.SoBai.ToString("N0")</strong>
+                <span class="overview-muted">@muc.GhiChu</span>
+            </a>
+        }
+    </section>
+
+    <div class="overview-columns">
+        <section class="overview-panel" aria-labelledby="overview-tasks-heading">
+            <div class="overview-panel-header">
+                <div>
+                    <h2 id="overview-tasks-heading">Cần bạn xử lý <span class="overview-counter">@((canSua + banNhap).ToString("N0"))</span></h2>
+                    <p>@canSua.ToString("N0") bài yêu cầu sửa và @banNhap.ToString("N0") bản nháp.</p>
+                </div>
+                <a asp-controller="BaiThuVien" asp-action="Index">Xem thư viện</a>
+            </div>
+            <fieldset class="overview-task-switch">
+                <legend class="visually-hidden">Nhóm công việc</legend>
+                <input type="radio" class="visually-hidden" name="tongQuanViec" id="overview-returned" checked="@(canSua > 0 || banNhap == 0)" />
+                <input type="radio" class="visually-hidden" name="tongQuanViec" id="overview-draft" checked="@(canSua == 0 && banNhap > 0)" />
+                <div class="overview-task-tabs">
+                    <label for="overview-returned">Yêu cầu sửa (@canSua.ToString("N0"))</label>
+                    <label for="overview-draft">Bản nháp (@banNhap.ToString("N0"))</label>
+                </div>
+                @foreach (var nhom in nhomViec)
+                {
+                    var ds = Model.Viec.Where(bai => bai.TrangThai == nhom.Ma).ToArray();
+                    <div class="overview-task-group overview-group-@nhom.Lop" aria-label="@nhom.Ten">
+                        @if (ds.Length == 0)
+                        {
+                            <p class="overview-empty">@nhom.Trong</p>
+                        }
+                        else
+                        {
+                            <ul class="overview-task-list">
+                                @foreach (var bai in ds)
+                                {
+                                    var chuong = bai.SoChuong is int so ? $"Chương {so}" : "Chưa chọn chương";
+                                    <li class="overview-task" data-tone="@nhom.Lop">
+                                        <span class="overview-task-icon">@await Html.PartialAsync("_AppIcon", "file")</span>
+                                        <div>
+                                            <strong class="overview-task-summary">@(bai.TomTat.Length == 0 ? $"Bài #{bai.BaiId}" : bai.TomTat)</strong>
+                                            <span class="overview-muted">Bài #@bai.BaiId · @bai.MaMon · @chuong · Mức @bai.MucDo</span>
+                                        </div>
+                                        <a class="btn btn-outline-secondary btn-sm" asp-controller="BaiThuVien" asp-action="Edit"
+                                           asp-route-id="@bai.BaiId" aria-label="@nhom.Nut bài số @bai.BaiId">@nhom.Nut</a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        @if (nhom.SoBai > ds.Length)
+                        {
+                            <a class="overview-more" asp-controller="TraCuu" asp-action="Bai" asp-route-trangThai="@nhom.Ma">Xem tất cả (@nhom.SoBai.ToString("N0"))</a>
+                        }
+                    </div>
+                }
+            </fieldset>
+        </section>
+
+        <section class="overview-panel" aria-labelledby="overview-status-heading">
+            <div class="overview-panel-header"><div><h2 id="overview-status-heading">Trạng thái thư viện</h2><p>Toàn bộ bài của bạn</p></div></div>
+            <div class="overview-chart">
+                <div class="overview-ring" style="background: @Model.VongTrangThai" aria-hidden="true">
+                    <div class="overview-ring-center"><strong>@Model.TongBai.ToString("N0")</strong><span>bài của tôi</span></div>
+                </div>
+                <ul class="overview-legend" aria-label="Số bài theo trạng thái">
+                    @foreach (var muc in Model.TrangThais)
+                    {
+                        <li><span><i class="overview-dot" data-tone="@muc.Mau" aria-hidden="true"></i>@muc.Ten</span><strong>@muc.SoBai.ToString("N0")</strong></li>
+                    }
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <div class="overview-columns">
+        <section class="overview-panel" aria-labelledby="overview-activity-heading">
+            <div class="overview-panel-header">
+                <h2 id="overview-activity-heading">Hoạt động gần đây</h2>
+                <a asp-controller="LichSu" asp-action="Index">Xem lịch sử</a>
+            </div>
+            @if (Model.HoatDong.Count == 0)
+            {
+                <p class="overview-empty">Chưa có hoạt động nào được ghi lại.</p>
+            }
+            else
+            {
+                <ul class="overview-activity-list">
+                    @foreach (var muc in Model.HoatDong)
+                    {
+                        <li>
+                            <span class="overview-dot" aria-hidden="true"></span>
+                            <div>
+                                <strong>@HienThi.HanhDong(muc.HanhDong) · Bài #@muc.BaiId</strong>
+                                @if (muc.TenDoiTuong.Length > 0)
+                                {
+                                    <span class="overview-activity-summary">@muc.TenDoiTuong</span>
+                                }
+                                <span class="overview-muted">@muc.NguoiThucHien</span>
+                            </div>
+                            <span class="overview-muted overview-time">@muc.ThoiDiem</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+        <section class="overview-panel" aria-labelledby="overview-shortcuts-heading">
+            <div class="overview-panel-header"><h2 id="overview-shortcuts-heading">Thao tác nhanh</h2></div>
+            <div class="overview-shortcuts">
+                <a class="btn btn-outline-secondary" asp-controller="TraCuu" asp-action="Bai">Tra cứu thư viện @await Html.PartialAsync("_AppIcon", "search")</a>
+                <a class="btn btn-outline-secondary" asp-controller="BaoCao" asp-action="Index">Xem báo cáo @await Html.PartialAsync("_AppIcon", "arrow")</a>
+            </div>
+        </section>
+    </div>
+</div>

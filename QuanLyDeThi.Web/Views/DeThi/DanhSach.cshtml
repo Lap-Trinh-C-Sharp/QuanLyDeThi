@@ -1,0 +1,54 @@
+@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Đề của tôi";
+}
+
+<h1>Đề của tôi</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-controller="DeThi" asp-action="Index" class="btn btn-primary">Tạo đề</a>
+    <a asp-controller="TraCuu" asp-action="De" class="btn btn-outline-primary">Tìm kiếm và lọc đề</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>Bạn chưa tạo đề nào.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Mã đề</th>
+                <th scope="col">Tên đề</th>
+                <th scope="col">Môn học</th>
+                <th scope="col">Số bài</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow de in Model.Rows)
+            {
+                var tenTrangThai = (bool)de["NguonDaDuyet"]
+                    ? QuanLyDeThi.Web.Models.DeThiXemTruocModel.TenTrangThai(de["TrangThai"] as string)
+                    : "Đề cũ";
+                <tr>
+                    <td>@(de["DeThiId"])</td>
+                    <td>@(de["TenDe"])</td>
+                    <td>@(de["MaMon"]) - @(de["TenMon"])</td>
+                    <td>@(de["SoBai"])</td>
+                    <td>@tenTrangThai</td>
+                    <td>
+                        <a asp-controller="DeThi" asp-action="XemTruoc"
+                           asp-route-id="@(de["DeThiId"])" class="btn btn-outline-primary btn-sm">Xem đề</a>
+                        <a asp-controller="LichSu" asp-action="De" asp-route-id="@(de["DeThiId"])"
+                           class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

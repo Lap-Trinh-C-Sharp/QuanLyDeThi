@@ -1,0 +1,33 @@
+@model System.Data.DataTable
+@{ ViewData["Title"] = "Quản lý bộ môn"; }
+<h1>Quản lý bộ môn</h1>
+@await Html.PartialAsync("_ThongBao")
+<form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <label for="tuKhoa" class="visually-hidden">Tên bộ môn</label>
+    <input id="tuKhoa" name="tuKhoa" value="@ViewData["TuKhoa"]" type="search" maxlength="100" class="form-control w-auto" placeholder="Tên bộ môn" />
+    <button class="btn btn-primary">Tìm</button><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+</form>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">Thêm bộ môn</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Mã bộ môn</th><th>Tên bộ môn</th><th>Thao tác</th></tr></thead>
+    <tbody>
+    @if (Model.Rows.Count == 0) { <tr><td colspan="3">Chưa có bộ môn phù hợp.</td></tr> }
+    @foreach (System.Data.DataRow row in Model.Rows)
+    {
+        <tr><td>@row["BoMonId"]</td><td>@row["TenBoMon"]</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@row["BoMonId"]" class="btn btn-outline-primary btn-sm">Sửa</a>
+                <form asp-action="Delete" asp-route-id="@row["BoMonId"]" method="post" class="d-inline"
+                      onsubmit="return confirm('Bạn muốn xóa bộ môn này?');">
+                    <button class="btn btn-outline-danger btn-sm">Xóa</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

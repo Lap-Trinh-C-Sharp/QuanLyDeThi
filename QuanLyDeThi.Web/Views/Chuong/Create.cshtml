@@ -1,0 +1,35 @@
+@model QuanLyDeThi.Web.Models.ChuongModel
+
+@{
+    var dangSua = Model.ChuongId.HasValue;
+    var action = dangSua ? "Edit" : "Create";
+    ViewData["Title"] = dangSua ? "Sửa chương" : "Thêm chương";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-controller="Chuong" asp-action="@action" asp-route-id="@Model.ChuongId"
+      method="post" class="card p-4">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="MonHocId" class="form-label">Môn học</label>
+        <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select" required>
+            <option value="">-- Chọn môn học --</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SoChuong" class="form-label">Số chương</label>
+        <input asp-for="SoChuong" type="number" min="1" step="1" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="TenChuong" class="form-label">Tên chương</label>
+        <input asp-for="TenChuong" maxlength="150" class="form-control" required />
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Lưu chương</button>
+        <a asp-controller="Chuong" asp-action="Index" asp-route-monHocId="@Model.MonHocId"
+           class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>

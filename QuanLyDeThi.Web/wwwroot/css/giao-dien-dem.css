@@ -1,0 +1,453 @@
+[data-bs-theme="dark"] .app-shell {
+    color-scheme: dark;
+    --app-ink: #f0f6ff;
+    --app-muted: #aec4d9;
+    --app-bg: #071523;
+    --app-border: #2c4860;
+    --app-surface: #102337;
+    --app-accent: #5ce9ca;
+    --night-link: #77e7da;
+    --night-raised: #142d44;
+    --night-field: #0a1c2e;
+    --bs-body-color: var(--app-ink);
+    --bs-secondary-color: var(--app-muted);
+    --bs-body-bg: var(--app-bg);
+    --bs-border-color: var(--app-border);
+    --bs-link-color: var(--night-link);
+    --bs-link-color-rgb: 119, 231, 218;
+    --bs-link-hover-color-rgb: 186, 255, 239;
+    background: radial-gradient(ellipse at 95% 0%, #0e2a42 0, transparent 49rem), var(--app-bg);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-header {
+    background: #0b1d2f;
+    border-color: #27435a;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-header-title {
+    color: #e2efff;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-account-name small {
+    color: var(--app-muted);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-sidebar {
+    gap: 0;
+    border-color: #27435a;
+    background: radial-gradient(ellipse at 7% 92%, #104354 0, transparent 46%), radial-gradient(ellipse at 99% 88%, #132e51 0, transparent 44%), #091a2b;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-brand-mark {
+    color: #aafce9;
+    background: linear-gradient(155deg, #15566f, #0b423d);
+    border: 1px solid #529fa7;
+    box-shadow: 0 0 15px #33d9cf36;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-side-link {
+    color: #c6d9eb;
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .app-side-link .app-icon {
+        color: #9bbbd2;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-side-link:hover {
+        color: #fff;
+        background: #152d43;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-side-link[aria-current="page"] {
+        color: #f2fffc;
+        border-color: #3a9a90;
+        background: linear-gradient(100deg, #0e534e, #102d3c);
+        box-shadow: inset 2px 0 #6ff9d5, 0 0 15px #12bca71c;
+    }
+
+        :where([data-bs-theme="dark"]) .app-shell .app-side-link[aria-current="page"] .app-icon {
+            color: #8df5dd;
+        }
+
+:where([data-bs-theme="dark"]) .app-shell .app-sidebar-note {
+    border-color: var(--app-border);
+    color: #c6d9eb;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-footer {
+    background: #091a2a;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-skip-link {
+    color: #97ffec;
+    background: #112e45;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(a, button, input, select, textarea, summary):focus-visible {
+    outline-color: #89eed8;
+    box-shadow: none;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-page-navigation {
+    padding: 8px 12px;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    background: linear-gradient(105deg, #123246, #0d2236);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-breadcrumb {
+    color: var(--app-muted);
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .app-breadcrumb a {
+        color: var(--night-link);
+    }
+
+:where([data-bs-theme="dark"]) .app-shell .app-back-button {
+    color: #e0f1ff;
+    background: #152f44;
+    border-color: #416683;
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .app-back-button:hover {
+        color: #a5f9e7;
+        border-color: #65ccb8;
+    }
+
+:where([data-bs-theme="dark"]) .app-shell .btn-primary {
+    --bs-btn-color: #052723;
+    --bs-btn-bg: #52ebca;
+    --bs-btn-border-color: #6ff7d9;
+    --bs-btn-hover-color: #042622;
+    --bs-btn-hover-bg: #89f5dc;
+    --bs-btn-hover-border-color: #b0ffeb;
+    --bs-btn-active-color: #042622;
+    --bs-btn-active-bg: #6beacb;
+    --bs-btn-active-border-color: #8df5dd;
+    --bs-btn-disabled-color: #a3c4c3;
+    --bs-btn-disabled-bg: #20443f;
+    --bs-btn-disabled-border-color: #426862;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .btn-outline-primary {
+    --bs-btn-color: #9bf0e3;
+    --bs-btn-border-color: #4f9d94;
+    --bs-btn-hover-color: #f1fffa;
+    --bs-btn-hover-bg: #185149;
+    --bs-btn-hover-border-color: #77d6c3;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #256758;
+    --bs-btn-active-border-color: #8af9de;
+    --bs-btn-disabled-color: #88b6af;
+    --bs-btn-disabled-border-color: #43746e;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .btn-outline-secondary {
+    --bs-btn-color: #d0e4f7;
+    --bs-btn-border-color: #496881;
+    --bs-btn-hover-color: #f3faff;
+    --bs-btn-hover-bg: #203d58;
+    --bs-btn-hover-border-color: #7aa2bf;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #285070;
+    --bs-btn-active-border-color: #9abdd5;
+    --bs-btn-disabled-color: #97aec5;
+    --bs-btn-disabled-border-color: #496881;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .btn-outline-danger {
+    --bs-btn-color: #ffb1ad;
+    --bs-btn-border-color: #b36368;
+    --bs-btn-hover-color: #fff3f2;
+    --bs-btn-hover-bg: #71343e;
+    --bs-btn-hover-border-color: #e8878b;
+    --bs-btn-active-color: #fff3f2;
+    --bs-btn-active-bg: #863d46;
+    --bs-btn-active-border-color: #e8878b;
+    --bs-btn-disabled-color: #d39497;
+    --bs-btn-disabled-border-color: #8d5a61;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.card, .table-responsive, .app-function-card, .app-login-card, .list-group-item) {
+    color: var(--app-ink);
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    box-shadow: 0 12px 34px #0003;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .card {
+    --bs-card-cap-bg: var(--night-raised);
+    --bs-card-border-color: var(--app-border);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .table-responsive .table {
+    margin-bottom: 0;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-main .table {
+    --bs-table-bg: var(--app-surface);
+    --bs-table-color: var(--app-ink);
+    --bs-table-border-color: var(--app-border);
+    --bs-table-hover-bg: #17364e;
+    --bs-table-hover-color: #fff;
+    --bs-table-striped-bg: #142d43;
+    --bs-table-striped-color: var(--app-ink);
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .app-main .table thead th {
+        background: #18354d;
+        color: #d6eaff;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-main .table tbody tr:hover > td {
+        --bs-table-bg: #153149;
+    }
+
+:where([data-bs-theme="dark"]) .app-shell .app-empty-state strong {
+    color: #d4e7f8;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-panel-heading .app-icon {
+    color: #81dccd;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-result-count {
+    background: #1b3d58;
+    color: #c2e1f7;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.app-level-badge, .app-state-badge) {
+    color: #cae0f5;
+    background: #203a52;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.app-state-badge[data-state="SanSang"], .app-level-badge[data-level="1"]) {
+    color: #9cf1d0;
+    background: #163e3a;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.app-state-badge[data-state="ChoDuyet"], .app-level-badge[data-level="2"]) {
+    color: #ffe1a0;
+    background: #49371f;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-state-badge[data-state="YeuCauSua"] {
+    color: #ffc1b1;
+    background: #4c2c36;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-level-badge[data-level="3"] {
+    color: #e2c7ff;
+    background: #382b53;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.text-bg-light, .text-bg-secondary) {
+    color: #dbedff !important;
+    background-color: #26465e !important;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .text-muted {
+    color: var(--app-muted) !important;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .text-danger, :where([data-bs-theme="dark"]) .app-shell .field-validation-error {
+    color: #ffb1ad !important;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.form-control, .form-select) {
+    color: var(--app-ink);
+    background-color: var(--night-field);
+    border-color: #486881;
+}
+
+    :where([data-bs-theme="dark"]) .app-shell :is(.form-control, .form-select):focus {
+        border-color: #70e5d1;
+        box-shadow: 0 0 0 3px #59ebcd2b;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell :is(.form-control, .form-select):disabled, :where([data-bs-theme="dark"]) .app-shell .form-control[readonly] {
+        color: #c1d3e7;
+        background-color: #182e43;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell :is(.form-control, .form-select).input-validation-error {
+        border-color: #e6878d;
+    }
+
+:where([data-bs-theme="dark"]) .app-shell :is(input, textarea)::placeholder {
+    color: #a2b8cf;
+    opacity: 1;
+}
+
+:where([data-bs-theme="dark"]) .app-shell select option {
+    background: #102337;
+    color: #f0f6ff;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .alert-success {
+    --bs-alert-color: #b1f8dc;
+    --bs-alert-bg: #153b35;
+    --bs-alert-border-color: #377668;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .alert-info {
+    --bs-alert-color: #caedff;
+    --bs-alert-bg: #14364d;
+    --bs-alert-border-color: #3d718c;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .alert-warning {
+    --bs-alert-color: #ffe2a7;
+    --bs-alert-bg: #49351e;
+    --bs-alert-border-color: #806337;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .alert-danger {
+    --bs-alert-color: #ffd0cc;
+    --bs-alert-bg: #492831;
+    --bs-alert-border-color: #925767;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-login::before {
+    background: var(--overview-art) center / contain no-repeat, radial-gradient(ellipse, #0d615a82, transparent 71%);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-login-card {
+    border-top-color: #63e4ca;
+    box-shadow: 0 22px 48px #0006, 0 0 26px #27cbb521;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .night-hero {
+    background: radial-gradient(ellipse at 79% 46%, #155166 0, #0b3043 36%, transparent 70%), linear-gradient(115deg, #071629 10%, #0a293d 58%, #082536);
+    border-color: #31566d;
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .night-hero h1 {
+        color: #f5fcff;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .night-hero p {
+        color: #d4e9f9;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .night-hero .night-hero-greeting {
+        color: #cff5ed;
+    }
+
+:where([data-bs-theme="dark"]) .app-shell .night-hero-action {
+    box-shadow: 0 0 20px #36ffc66b;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .app-overview {
+    --overview-all: #89caff;
+    --overview-ready: #3be4b2;
+    --overview-pending: #fac66b;
+    --overview-returned: #ff9c97;
+    --overview-draft: #6ab6ff;
+    --overview-inactive: #c4a9ff;
+    --overview-other: #aec4d9;
+    --overview-line: var(--app-border);
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview :is(.overview-stat, .overview-panel) {
+        background: linear-gradient(145deg, #132b40, #0e2032);
+        box-shadow: 0 10px 34px #0003;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview .overview-stat {
+        --overview-tint: #142c45;
+        border-color: color-mix(in srgb, var(--overview-tone, var(--overview-all)) 46%, var(--app-border));
+        background: radial-gradient(ellipse at 100% 100%, var(--overview-tint), transparent 95%), #112337;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview [data-tone="ready"] {
+        --overview-tint: #14544c;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview [data-tone="pending"] {
+        --overview-tint: #593f23;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview [data-tone="returned"] {
+        --overview-tint: #542f40;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview [data-tone="draft"] {
+        --overview-tint: #1b4166;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .app-overview a.overview-stat:hover {
+        border-color: var(--overview-tone, var(--overview-all));
+    }
+
+:where([data-bs-theme="dark"]) .app-shell .overview-stat-label {
+    color: #f3f8ff;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .overview-stat-number {
+    color: #f8fcff;
+}
+
+:where([data-bs-theme="dark"]) .app-shell :is(.overview-stat-icon, .overview-task-icon) {
+    background: var(--overview-tint, #193650);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .overview-panel :is(.overview-panel-header a, .overview-more) {
+    color: var(--night-link);
+}
+
+:where([data-bs-theme="dark"]) .app-shell .overview-counter {
+    background: #502f3c;
+    color: #ffb8b3;
+}
+
+:where([data-bs-theme="dark"]) .app-shell #overview-returned:checked ~ .overview-task-tabs label[for="overview-returned"] {
+    border-color: #ff9c97;
+    color: #ffd0cc;
+}
+
+:where([data-bs-theme="dark"]) .app-shell #overview-draft:checked ~ .overview-task-tabs label[for="overview-draft"] {
+    color: #b7dcff;
+    border-color: #83c0ff;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .overview-task-list {
+    margin-bottom: 5px;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .overview-task {
+    border-radius: 10px;
+    margin: 6px 12px;
+    background: #142e45;
+}
+
+    :where([data-bs-theme="dark"]) .app-shell .overview-task + .overview-task {
+        border-top: 0;
+    }
+
+    :where([data-bs-theme="dark"]) .app-shell .overview-task[data-tone="returned"] .btn-outline-secondary {
+        --bs-btn-color: #ffc1bd;
+        --bs-btn-border-color: #b87178;
+        --bs-btn-hover-bg: #683d48;
+        --bs-btn-hover-border-color: #ea9d9f;
+    }
+
+:where([data-bs-theme="dark"]) .app-shell .overview-ring {
+    background: #233e54;
+}
+
+:where([data-bs-theme="dark"]) .app-shell .overview-ring-center {
+    background: #0d2031;
+}
+
+@media screen {
+    :where([data-bs-theme="dark"]) .app-shell .exam-paper {
+        box-shadow: 0 18px 48px #0006;
+    }
+}
+
+@media (max-width: 479.98px) {
+    :where([data-bs-theme="dark"]) .app-shell .overview-task {
+        margin-inline: 8px;
+    }
+}

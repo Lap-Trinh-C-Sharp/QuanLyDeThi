@@ -1,0 +1,43 @@
+@model QuanLyDeThi.Web.Models.DatLaiMatKhauModel
+@{
+    ViewData["Title"] = "Đặt lại mật khẩu";
+}
+
+<section class="app-login" aria-labelledby="tieu-de-dat-lai">
+    <div class="app-login-card">
+        <h1 id="tieu-de-dat-lai">Đặt lại mật khẩu</h1>
+        @if (ViewData["DaYeuCauDatLai"] is true)
+        {
+            <div class="alert alert-info" role="status">
+                Đã tiếp nhận yêu cầu. Nếu tài khoản đủ điều kiện, hệ thống sẽ gửi mã đến email đã đăng ký.
+                Hãy kiểm tra hộp thư đến và thư rác. Nếu cần gửi lại, hãy chờ ít nhất 2 phút.
+            </div>
+        }
+        <p class="app-muted">Dùng mã mới nhất. Mỗi mã có hiệu lực trong 15 phút. Mật khẩu mới cần ít nhất 12 ký tự.</p>
+        <form asp-controller="TaiKhoan" asp-action="DatLaiMatKhau" method="post">
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="TenDangNhap" class="form-label"></label>
+                <input asp-for="TenDangNhap" class="form-control" maxlength="50" autocomplete="username" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="MaDatLai" class="form-label"></label>
+                <input asp-for="MaDatLai" type="password" minlength="32" maxlength="32" class="form-control"
+                       autocomplete="one-time-code" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="MatKhauMoi" class="form-label"></label>
+                <input asp-for="MatKhauMoi" type="password" minlength="12" maxlength="256" class="form-control"
+                       autocomplete="new-password" required />
+            </div>
+            <div class="mb-3">
+                <label asp-for="NhapLai" class="form-label"></label>
+                <input asp-for="NhapLai" type="password" minlength="12" maxlength="256" class="form-control"
+                       autocomplete="new-password" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Lưu mật khẩu mới</button>
+        </form>
+        <a asp-controller="TaiKhoan" asp-action="QuenMatKhau" class="btn btn-outline-secondary w-100 mt-3">Yêu cầu gửi lại mã</a>
+        <a asp-controller="TaiKhoan" asp-action="DangNhap" class="btn btn-link w-100 mt-2">Quay lại đăng nhập</a>
+    </div>
+</section>

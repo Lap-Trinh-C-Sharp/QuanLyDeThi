@@ -1,0 +1,169 @@
+.app-shell {
+    --app-font: "Segoe UI", system-ui, Arial, sans-serif;
+    --overview-art: url("../images/thu-vien-de-thi-phat-sang.png");
+    font-family: var(--app-font);
+}
+
+.app-shell :is(.app-brand, h1, h2, h3, h4, h5, h6) {
+    font-family: var(--app-font);
+    letter-spacing: normal;
+}
+
+.app-shell .app-brand { font-size: clamp(1rem, 1.4vw, 1.25rem); }
+.app-shell .app-sidebar .app-brand { font-size: 1.12rem; white-space: nowrap; }
+.app-shell .app-header-account { flex: none; gap: clamp(8px, 1.2vw, 16px); }
+.app-shell .app-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+.app-shell .app-theme-toggle[hidden] { display: none; }
+.app-theme-toggle [data-app-theme-icon] { width: 1.15em; text-align: center; font-size: 1.2em; line-height: 1; }
+.app-shell .app-logout { white-space: nowrap; }
+
+.app-shell .app-login {
+    width: min(100%, 68rem);
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 52px);
+}
+.app-shell .app-login::before {
+    content: "";
+    width: 100%;
+    aspect-ratio: 1.65;
+    background: var(--overview-art) center / contain no-repeat,
+        radial-gradient(ellipse, #aeddd4 0, transparent 72%);
+}
+
+.app-shell .night-hero {
+    min-height: 238px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0;
+    padding: clamp(23px, 3vw, 44px);
+    border: 1px solid #c1dedb;
+    border-radius: 19px;
+    background: radial-gradient(ellipse at 83% 45%, #81c5ba 0, #c4e6dc 33%, transparent 65%),
+        linear-gradient(112deg, #f5fcff, #eff9fa 48%, #d9f1ec);
+}
+.app-shell .night-hero::before {
+    content: "";
+    position: absolute;
+    inset: -12px 1% -12px auto;
+    width: 54%;
+    z-index: -1;
+    background: var(--overview-art) center right / contain no-repeat;
+}
+.app-shell .night-hero-copy { width: 55%; min-width: 0; }
+.app-shell .night-hero h1 {
+    color: var(--app-ink);
+    font-size: clamp(1.9rem, 4vw, 3.5rem);
+    font-weight: 750;
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+}
+.app-shell .night-hero p { color: #3b5c6d; margin-top: .55rem; }
+.app-shell .night-hero .night-hero-greeting { color: #176556; margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.app-shell .night-hero-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 42px;
+    margin-top: 1.1rem;
+    padding-inline: 1.25rem;
+    border-radius: 999px;
+}
+.app-shell .overview-panel h2 {
+    font-size: clamp(1.05rem, 1.55vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1.35;
+}
+.app-shell .overview-ring { width: clamp(102px, 11vw, 156px); }
+.app-shell .overview-ring-center { width: 74%; }
+.app-shell .overview-ring-center strong { font-size: clamp(1.1rem, 2.25vw, 1.85rem); }
+.app-shell .overview-legend { max-width: 19rem; }
+
+.app-shell .exam-paper {
+    color-scheme: light;
+    color: #15202a;
+    background: #fff;
+    padding: clamp(16px, 4vw, 48px);
+    border-radius: 12px;
+    box-shadow: 0 12px 38px #17334c24;
+    --bs-border-color: #b8c4ce;
+}
+
+:where([data-bs-theme="light"]) .app-shell {
+    --app-ink: #193347;
+    --app-muted: #516a7d;
+    --app-border: #d3e4e9;
+    --app-bg: #f3f8fb;
+    --bs-body-color: var(--app-ink);
+    --bs-link-color-rgb: 8, 103, 87;
+    --bs-link-hover-color-rgb: 6, 70, 60;
+    background: radial-gradient(ellipse at 94% 0, #e2f4f0 0, transparent 46rem), var(--app-bg);
+}
+:where([data-bs-theme="light"]) .app-shell .app-sidebar { background: #fbfdfd; border-color: var(--app-border); }
+:where([data-bs-theme="light"]) .app-sidebar .app-brand { color: var(--app-ink); }
+:where([data-bs-theme="light"]) .app-side-link { color: #405b6e; }
+:where([data-bs-theme="light"]) .app-side-link .app-icon { color: #557587; }
+:where([data-bs-theme="light"]) .app-side-link:hover { color: #145d53; background: #edf6f4; }
+:where([data-bs-theme="light"]) .app-side-link[aria-current="page"] {
+    color: #115e51;
+    background: #e1f3ed;
+    border-color: #a9d6ca;
+    box-shadow: inset 2px 0 #218975;
+}
+:where([data-bs-theme="light"]) .app-side-link[aria-current="page"] .app-icon { color: #197765; }
+:where([data-bs-theme="light"]) .app-sidebar-note { border-color: var(--app-border); color: var(--app-muted); }
+:where([data-bs-theme="light"]) .app-sidebar .app-presence-dot { background: #208571; }
+:where([data-bs-theme="light"]) .app-page-navigation {
+    padding: 8px 12px;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    background: #f9fcfd;
+}
+:where([data-bs-theme="light"]) .app-overview :is(.overview-stat, .overview-panel) {
+    --overview-line: var(--app-border);
+    box-shadow: 0 8px 26px #1d48590a;
+}
+:where([data-bs-theme="light"]) .app-overview .overview-stat {
+    background: radial-gradient(ellipse at 100% 100%, var(--overview-tint, #edf5f8), transparent 80%), #fff;
+}
+
+@media (min-width: 1280px) {
+    .app-shell .overview-chart { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding-block: 18px; }
+}
+
+@media (max-width: 767.98px) {
+    .app-shell .night-hero { min-height: 205px; }
+    .app-shell .night-hero-copy { width: 66%; }
+    .app-shell .night-hero::before { width: 51%; opacity: .7; }
+    .app-shell .app-login { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 3px; padding-block: 10px 26px; }
+    .app-shell .app-login::before { width: min(82%, 300px); }
+}
+
+@media (max-width: 479.98px) {
+    .app-shell .app-header-location { gap: 8px; }
+    .app-shell .app-header-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-shell .app-theme-toggle { padding-inline: 7px; }
+    .app-shell .app-logout { padding-inline: 7px; }
+    .app-shell .app-logout .app-icon { display: none; }
+    .app-shell .night-hero { min-height: 0; padding-bottom: 118px; }
+    .app-shell .night-hero-copy { width: 100%; }
+    .app-shell .night-hero::before { inset: auto 5px -17px auto; width: 80%; height: 151px; opacity: .9; }
+    .app-shell .overview-task a { white-space: normal; max-width: 6.4rem; }
+    .app-shell .overview-ring { width: 92px; }
+}
+
+@media print {
+    html[data-bs-theme], html[data-bs-theme] .app-shell { color-scheme: light; background: #fff !important; color: #000 !important; }
+    .app-shell .exam-paper { padding: 0; box-shadow: none; border-radius: 0; color: #000; background: #fff; }
+}

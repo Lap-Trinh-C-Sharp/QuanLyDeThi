@@ -1,0 +1,49 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+    var tenDangNhap = ViewData["TenDangNhap"] as string ?? "";
+}
+
+<section class="app-login" aria-labelledby="tieu-de-dang-nhap">
+    <div class="app-login-card">
+        <h1 id="tieu-de-dang-nhap">Đăng nhập</h1>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <p class="app-muted">Bạn đang đăng nhập bằng tài khoản <strong>@(User.Identity?.Name)</strong>.</p>
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                Về Trang chủ
+            </a>
+        }
+        else
+        {
+            <p class="app-muted">Lần đầu đăng nhập, dùng mật khẩu tạm đã gửi đến email của bạn.</p>
+            @if (TempData["DaDatLaiMatKhau"] is true)
+            {
+                <div class="alert alert-success" role="status">Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.</div>
+            }
+
+            @if (ViewData["Loi"] is string loi)
+            {
+                <div class="alert alert-danger" role="alert">@loi</div>
+            }
+
+            <form asp-area="" asp-controller="TaiKhoan" asp-action="DangNhap" method="post">
+                <div class="mb-3">
+                    <label for="tenDangNhap" class="form-label">Tên đăng nhập hoặc email</label>
+                    <input id="tenDangNhap" name="tenDangNhap" value="@tenDangNhap"
+                           class="form-control" maxlength="254" autocomplete="username" autocapitalize="none"
+                           spellcheck="false" required />
+                </div>
+
+                <div class="mb-4">
+                    <label for="matKhau" class="form-label">Mật khẩu</label>
+                    <input id="matKhau" name="matKhau" type="password"
+                           class="form-control" maxlength="256" autocomplete="current-password" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+            </form>
+            <a asp-controller="TaiKhoan" asp-action="QuenMatKhau" class="btn btn-link w-100 mt-2">Quên mật khẩu?</a>
+        }
+    </div>
+</section>

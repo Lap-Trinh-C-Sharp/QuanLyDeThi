@@ -1,0 +1,48 @@
+@model QuanLyDeThi.Web.Models.QuanTriTaiKhoanModel
+@{
+    var sua = Model.TaiKhoanId.HasValue;
+    ViewData["Title"] = sua ? "Sửa tài khoản" : "Thêm tài khoản";
+}
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@(sua ? "Edit" : "Create")" asp-route-id="@Model.TaiKhoanId" method="post" class="card p-4" data-form-tai-khoan>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="TenDangNhap" class="form-label">Tên đăng nhập</label>
+        <input asp-for="TenDangNhap" class="form-control" maxlength="50" readonly="@sua" required autocomplete="off" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="HoTen" class="form-label"></label>
+        <input asp-for="HoTen" class="form-control" maxlength="150" autocomplete="name" required="@(!sua)" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" maxlength="254" autocomplete="email" required="@(!sua)" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="VaiTro" class="form-label">Vai trò</label>
+        <select asp-for="VaiTro" class="form-select" required>
+            <option value="">-- Chọn vai trò --</option>
+            <option value="GiaoVien">Giáo viên</option>
+            <option value="TruongBoMon">Trưởng bộ môn</option>
+            <option value="KhaoThi">Khảo thí</option>
+        </select>
+    </div>
+    <div class="mb-3" data-khoi-bo-mon>
+        <label asp-for="BoMonId" class="form-label">Bộ môn<span data-bo-mon-tuy-chon hidden> (tùy chọn)</span></label>
+        <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select" aria-describedby="huong-dan-bo-mon">
+            <option value="">-- Chọn bộ môn --</option>
+        </select>
+        <div id="huong-dan-bo-mon" class="form-text">Giáo viên và Trưởng bộ môn cần chọn bộ môn. Khảo thí có thể để trống.</div>
+    </div>
+    @if (!sua)
+    {
+        <p class="form-text mb-3">Khi bạn lưu, hệ thống gửi mật khẩu tạm đến địa chỉ email vừa nhập.</p>
+    }
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary">@(sua ? "Lưu" : "Lưu và gửi thư")</button><a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/quan-tri-tai-khoan.js" asp-append-version="true"></script>
+}

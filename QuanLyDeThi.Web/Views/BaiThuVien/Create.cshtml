@@ -1,0 +1,131 @@
+﻿@model QuanLyDeThi.Web.Models.BaiThuVienCreateModel
+
+@{
+    var dangSua = Model.BaiId.HasValue;
+    var tenAction = dangSua ? "Edit" : "Create";
+    ViewData["Title"] = dangSua ? "Sửa bài" : "Thêm bài";
+    var lyDo = Model.LyDoYeuCauSua == "Gửi lại bài để Trưởng bộ môn phân chương và duyệt."
+        ? "Chọn chương phù hợp cho bài rồi gửi duyệt lại."
+        : Model.LyDoYeuCauSua;
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!string.IsNullOrWhiteSpace(lyDo))
+{
+    <div class="alert alert-warning"><strong>Lý do yêu cầu sửa</strong><br />@lyDo</div>
+}
+
+<form asp-controller="BaiThuVien" asp-action="@tenAction"
+      asp-route-id="@Model.BaiId" method="post" class="card p-4">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="MonHocId" class="form-label">Môn học</label>
+            <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select"
+                    data-chuong-url="@Url.Action("Chuongs", "BaiThuVien")" required>
+                <option value="">-- Chọn môn học --</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ChuongId" class="form-label">Chương</label>
+            <select asp-for="ChuongId" asp-items="Model.Chuongs" class="form-select" required>
+                <option value="">-- Chọn chương --</option>
+            </select>
+            <p id="trang-thai-chuong" class="small text-muted mt-1 mb-0" role="status">
+                @(Model.MonHocId.HasValue && Model.Chuongs.Count == 0
+                    ? "Chưa nạp được chương của môn này. Nếu môn chưa có chương, Trưởng bộ môn cần thêm trong Quản lý chương."
+                    : "")
+            </p>
+            <button id="tai-lai-chuong" type="button" class="btn btn-link px-0">Tải lại danh sách chương</button>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="MucDo" class="form-label">Mức độ</label>
+            <select asp-for="MucDo" class="form-select" required>
+                <option value="">-- Chọn mức độ --</option>
+                <option value="1">Mức 1</option>
+                <option value="2">Mức 2</option>
+                <option value="3">Mức 3</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="NoiDung" class="form-label">Nội dung bài</label>
+        <textarea asp-for="NoiDung" class="form-control" rows="4"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DapAn" class="form-label">Đáp án</label>
+        <textarea asp-for="DapAn" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="HuongDanCham" class="form-label">Hướng dẫn chấm</label>
+        <textarea asp-for="HuongDanCham" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="guiDuyet" value="false" class="btn btn-outline-primary">
+            @(string.IsNullOrWhiteSpace(Model.LyDoYeuCauSua) ? "Lưu nháp" : "Lưu sửa đổi")
+        </button>
+        <button type="submit" name="guiDuyet" value="true" class="btn btn-primary">Gửi duyệt bài</button>
+        <a asp-controller="BaiThuVien" asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (() => {
+            const monHoc = document.getElementById('MonHocId');
+            const chuong = document.getElementById('ChuongId');
+            const trangThai = document.getElementById('trang-thai-chuong');
+            const taiLai = document.getElementById('tai-lai-chuong');
+            let yeuCauHienTai;
+
+            async function taiChuong(giuLuaChon) {
+                const chuongDangChon = giuLuaChon ? chuong.value : '';
+                yeuCauHienTai?.abort();
+                const yeuCau = new AbortController();
+                yeuCauHienTai = yeuCau;
+                chuong.replaceChildren(new Option('-- Chọn chương --', ''));
+                trangThai.textContent = '';
+
+                if (!monHoc.value) {
+                    chuong.disabled = false;
+                    return;
+                }
+
+                chuong.disabled = true;
+                trangThai.textContent = 'Đang tải danh sách chương…';
+
+                try {
+                    const url = new URL(monHoc.dataset.chuongUrl, window.location.origin);
+                    url.searchParams.set('monHocId', monHoc.value);
+                    const phanHoi = await fetch(url, { signal: yeuCau.signal });
+                    if (!phanHoi.ok) throw new Error('Không tải được chương');
+                    const danhSach = await phanHoi.json();
+                    if (yeuCau.signal.aborted) return;
+
+                    danhSach.forEach(item => chuong.add(new Option(item.ten, item.id)));
+                    if (Array.from(chuong.options).some(option => option.value === chuongDangChon)) {
+                        chuong.value = chuongDangChon;
+                    }
+                    trangThai.textContent = danhSach.length
+                        ? ''
+                        : 'Môn này chưa có chương. Nhờ Trưởng bộ môn bổ sung trong Quản lý chương.';
+                } catch (loi) {
+                    if (yeuCau.signal.aborted) return;
+                    trangThai.textContent = 'Tải chương chưa thành công. Bấm Tải lại danh sách chương để thử lại.';
+                } finally {
+                    if (!yeuCau.signal.aborted) chuong.disabled = false;
+                }
+            }
+
+            monHoc.addEventListener('change', () => taiChuong(false));
+            taiLai.addEventListener('click', () => taiChuong(true));
+            if (monHoc.value && chuong.options.length <= 1) {
+                taiChuong(true);
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,88 @@
+@model QuanLyDeThi.Web.Models.TraCuuBaiModel
+@using QuanLyDeThi.Web.Models
+@{
+    ViewData["Title"] = "Tra cứu thư viện bài";
+}
+<div class="app-page-heading">
+    <div><h1>Tra cứu thư viện bài</h1><p>Tìm bài theo môn học, chương kiến thức, mức độ và trạng thái.</p></div>
+    <div class="app-page-actions">
+        @if (User.IsInRole("GiaoVien"))
+        {
+            <a asp-area="" asp-controller="BaiThuVien" asp-action="Create" class="btn btn-primary" data-app-add-question>
+                @await Html.PartialAsync("_AppIcon", "plus") Thêm bài
+            </a>
+            <a asp-area="" asp-controller="BaiThuVien" asp-action="Index" class="btn btn-outline-secondary">Bài của tôi</a>
+        }
+        else if (User.IsInRole("TruongBoMon"))
+        {
+            <a asp-area="" asp-controller="DuyetBai" asp-action="Index" class="btn btn-outline-primary">Bài chờ duyệt</a>
+        }
+    </div>
+</div>
+@await Html.PartialAsync("_ThongBao")
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<form asp-action="Bai" method="get" class="card app-filter-panel">
+    <div class="app-panel-heading">@await Html.PartialAsync("_AppIcon", "search") Tìm kiếm và lọc bài</div>
+    <div class="app-filter-grid">
+        <div class="app-filter-wide app-filter-keyword">
+            <label asp-for="TuKhoa" class="form-label">Nội dung, mã hoặc tên môn</label>
+            <input asp-for="TuKhoa" type="search" maxlength="150" class="form-control" placeholder="Nhập từ khóa cần tìm…" />
+        </div>
+        <div class="app-filter-wide">
+            <label asp-for="MonHocId" class="form-label">Môn học</label>
+            <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select"
+                    onchange="document.getElementById('ChuongId').value=''; this.form.requestSubmit();">
+                <option value="">Tất cả môn học</option>
+            </select>
+        </div>
+        <div class="app-filter-wide">
+            <label asp-for="ChuongId" class="form-label">Chương</label>
+            <select asp-for="ChuongId" asp-items="Model.Chuongs" class="form-select"><option value="">Tất cả chương</option></select>
+        </div>
+        <div class="app-filter-wide">
+            <label asp-for="MucDo" class="form-label">Mức độ</label>
+            <select asp-for="MucDo" class="form-select"><option value="">Tất cả mức độ</option><option value="1">Mức 1</option><option value="2">Mức 2</option><option value="3">Mức 3</option></select>
+        </div>
+        <div class="app-filter-wide">
+            <label asp-for="TrangThai" class="form-label">Trạng thái</label>
+            <select asp-for="TrangThai" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Nhap">Nháp</option>
+                <option value="ChoDuyet">Chờ duyệt</option>
+                <option value="YeuCauSua">Yêu cầu sửa</option>
+                <option value="SanSang">Sẵn sàng</option>
+                <option value="NgungSuDung">Ngừng sử dụng</option>
+            </select>
+        </div>
+        <div class="app-filter-actions"><button type="submit" class="btn btn-primary">Tìm bài</button><a asp-action="Bai" class="btn btn-outline-secondary">Xóa lọc</a></div>
+    </div>
+</form>
+<div class="app-results-heading"><h2>Kết quả tìm kiếm</h2><span class="app-result-count">@Model.Bang.Rows.Count bài</span></div>
+<div class="table-responsive" role="region" aria-label="Kết quả tra cứu thư viện bài" tabindex="0">
+    <table class="table align-middle app-library-table">
+        <colgroup><col class="app-col-id" /><col class="app-col-subject" /><col class="app-col-chapter" /><col class="app-col-level" /><col class="app-col-author" /><col class="app-col-state" /><col /><col class="app-col-actions" /></colgroup>
+        <thead><tr><th scope="col">Mã bài</th><th scope="col">Môn học</th><th scope="col">Chương</th><th scope="col">Mức độ</th><th scope="col">Người soạn</th><th scope="col">Trạng thái</th><th scope="col">Nội dung tóm tắt</th><th scope="col">Thao tác</th></tr></thead>
+        <tbody>
+            @if (Model.Bang.Rows.Count == 0)
+            {
+                <tr><td colspan="8" class="app-empty-state"><strong>Chưa tìm thấy bài phù hợp</strong>Thử thay đổi từ khóa hoặc xóa bộ lọc để xem thêm bài.</td></tr>
+            }
+            @foreach (System.Data.DataRow row in Model.Bang.Rows)
+            {
+                <tr>
+                    <td>@row["BaiId"]</td>
+                    <td>@row["MaMon"] – @row["TenMon"]</td>
+                    <td>@(row["SoChuong"] is int c ? $"Chương {c} – {row["TenChuong"]}" : "Chưa phân chương")</td>
+                    <td><span class="app-level-badge" data-level="@row["MucDo"]">Mức @row["MucDo"]</span></td>
+                    <td class="app-author" title="@row["TenDangNhap"]">@row["TenDangNhap"]</td>
+                    <td><span class="app-state-badge" data-state="@row["TrangThai"]">@HienThi.TrangThaiBai(row["TrangThai"] as string)</span></td>
+                    <td><span class="app-question-summary">@row["TomTat"]</span></td>
+                    <td class="text-nowrap">
+                        <a asp-action="BaiChiTiet" asp-route-id="@row["BaiId"]" class="btn btn-outline-primary btn-sm">Xem</a>
+                        <a asp-controller="LichSu" asp-action="Bai" asp-route-id="@row["BaiId"]" class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

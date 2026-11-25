@@ -1,0 +1,135 @@
+@model QuanLyDeThi.Web.Models.DeThiXemTruocModel
+@using System.Data
+@using System.Linq
+@{
+    ViewData["Title"] = "Xem trước đề";
+    var de = Model.ChiTiet.Rows[0];
+    var nguonDaDuyet = (bool)de["NguonDaDuyet"];
+    var trangThai = de["TrangThai"] as string;
+    var suaDuoc = nguonDaDuyet && trangThai == "Nhap";
+    var inDuoc = nguonDaDuyet && trangThai == "SanSangIn";
+    var tenTrangThai = nguonDaDuyet
+        ? QuanLyDeThi.Web.Models.DeThiXemTruocModel.TenTrangThai(trangThai) : "Đề cũ";
+}
+
+<h1>Xem trước đề</h1>
+@if (TempData["ThanhCong"] is string thongBao)
+{
+    <p class="alert alert-success" role="status">@thongBao</p>
+}
+@if (!nguonDaDuyet)
+{
+    <p class="alert alert-info">Đề này thuộc luồng cũ. Hãy tạo đề mới từ thư viện đã duyệt để chốt và in.</p>
+}
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+<section class="card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <h2 class="h4">@(de["TenDe"])</h2>
+        <span class="badge text-bg-secondary align-self-start">@tenTrangThai</span>
+    </div>
+    <dl class="row mb-0 mt-2">
+        <dt class="col-sm-3">Mã đề</dt>
+        <dd class="col-sm-9">@(de["DeThiId"])</dd>
+        <dt class="col-sm-3">Môn học</dt>
+        <dd class="col-sm-9">@(de["MaMon"]) – @(de["TenMon"])</dd>
+        <dt class="col-sm-3">Năm học</dt>
+        <dd class="col-sm-9">@(de["NamHoc"])</dd>
+        <dt class="col-sm-3">Học kỳ</dt>
+        <dd class="col-sm-9">@(de["HocKy"])</dd>
+        <dt class="col-sm-3">Thời gian</dt>
+        <dd class="col-sm-9">@(de["ThoiGianLamBai"]) phút</dd>
+        <dt class="col-sm-3">Thang điểm</dt>
+        <dd class="col-sm-9">@(((decimal)de["ThangDiem"]).ToString("0.##"))</dd>
+        <dt class="col-sm-3">Số bài</dt>
+        <dd class="col-sm-9">@(de["SoBai"])</dd>
+    </dl>
+</section>
+
+<details class="card p-3 mb-4">
+    <summary>Cơ cấu bài trong đề</summary>
+    <div class="table-responsive mt-3">
+        <table class="table mb-0">
+            <thead><tr><th scope="col">Chương</th><th scope="col">Mức độ</th><th scope="col">Số bài</th></tr></thead>
+            <tbody>
+                @foreach (var nhom in Model.ChiTiet.Rows.Cast<DataRow>()
+                    .GroupBy(b => new { ChuongId = b["ChuongId"], Ten = b["TenChuongBanSao"] as string, MucDo = (byte)b["MucDo"] }))
+                {
+                    <tr><td>@(nhom.Key.Ten ?? "Chưa phân chương")</td><td>@nhom.Key.MucDo</td><td>@nhom.Count()</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</details>
+
+@foreach (DataRow bai in Model.ChiTiet.Rows)
+{
+    <article class="card p-4 mb-3">
+        <h2 class="h5">Bài @(bai["ThuTu"]) <span class="badge text-bg-light">Mức @(bai["MucDo"])</span></h2>
+        <p class="text-muted">@(bai["TenChuongBanSao"] as string ?? "Chưa phân chương")</p>
+        @if (bai["Diem"] is decimal diem)
+        {
+            <p><strong>Điểm</strong> @diem.ToString("0.##")</p>
+        }
+        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["NoiDungBanSao"])</p>
+        <details>
+            <summary>Xem đáp án và hướng dẫn chấm</summary>
+            <h3 class="h6 mt-3">Đáp án</h3>
+            <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["DapAnBanSao"])</p>
+            <h3 class="h6">Hướng dẫn chấm</h3>
+            <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["HuongDanChamBanSao"])</p>
+        </details>
+    </article>
+}
+
+@if (suaDuoc)
+{
+    <section class="card p-4 mt-4">
+        <h2 class="h4">Phân bổ điểm</h2>
+        <p>Nhập điểm từng bài. Tổng điểm cần bằng thang điểm @(((decimal)de["ThangDiem"]).ToString("0.##")) khi chốt.</p>
+        <form asp-controller="DeThi" asp-action="LuuDiem" asp-route-id="@(de["DeThiId"])" method="post">
+            <div class="row g-3">
+                @for (var i = 0; i < Model.Diem.Count; i++)
+                {
+                    <div class="col-sm-6 col-md-4">
+                        <input asp-for="Diem[i].ThuTu" type="hidden" />
+                        <label asp-for="Diem[i].Diem" class="form-label">Điểm bài @Model.Diem[i].ThuTu</label>
+                        <input asp-for="Diem[i].Diem" class="form-control diem-bai" inputmode="decimal" maxlength="6" />
+                    </div>
+                }
+            </div>
+            <p class="mt-3" role="status" aria-live="polite">Tổng điểm đã nhập <strong id="tong-diem">0</strong></p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" name="chotDe" value="false" class="btn btn-outline-primary">Lưu điểm</button>
+                <button type="submit" name="chotDe" value="true" class="btn btn-primary">Chốt đề</button>
+            </div>
+        </form>
+    </section>
+}
+
+<div class="d-flex flex-wrap gap-2 mt-4">
+    @if (inDuoc)
+    {
+        <a asp-controller="DeThi" asp-action="InDe" asp-route-id="@(de["DeThiId"])" class="btn btn-primary">Mở bản in đề</a>
+        <a asp-controller="DeThi" asp-action="InDapAn" asp-route-id="@(de["DeThiId"])" class="btn btn-outline-primary">Mở bản in đáp án</a>
+    }
+    <a asp-controller="DeThi" asp-action="DanhSach" class="btn btn-outline-primary">Đề của tôi</a>
+    <a asp-controller="DeThi" asp-action="Index" class="btn btn-outline-secondary">Tạo đề khác</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+</div>
+
+@section Scripts {
+    <script>
+        const diemInputs = Array.from(document.querySelectorAll('.diem-bai'));
+        const tongDiem = document.getElementById('tong-diem');
+        function capNhatTongDiem() {
+            if (tongDiem) {
+                const tong = diemInputs.reduce((sum, input) =>
+                    sum + (Number(input.value.trim().replace(',', '.')) || 0), 0);
+                tongDiem.textContent = tong.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+            }
+        }
+        diemInputs.forEach(input => input.addEventListener('input', capNhatTongDiem));
+        capNhatTongDiem();
+    </script>
+}

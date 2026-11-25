@@ -1,0 +1,54 @@
+@model System.Data.DataTable
+
+@{
+    var laDapAn = ViewData["LaDapAn"] is true;
+    var de = Model.Rows[0];
+    ViewData["Title"] = laDapAn ? "Bản in đáp án" : "Bản in đề thi";
+}
+
+<style>
+    .ban-in-de { max-width: 52rem; margin-inline: auto; }
+    .noi-dung-ban-in { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    @@media print {
+        @@page { size: A4; margin: 16mm; }
+        .app-header, .app-footer, .app-skip-link, .an-khi-in,
+        body > header, body > footer { display: none !important; }
+        body { background: white !important; color: black !important; }
+        .ban-in-de { margin: 0; max-width: none; }
+        .ban-in-de h2, .ban-in-de h3 { break-after: avoid; }
+    }
+</style>
+
+<div class="ban-in-de">
+    <div class="an-khi-in d-flex flex-wrap gap-2 mb-4">
+        <button type="button" class="btn btn-primary" onclick="window.print()">In</button>
+        <a asp-controller="DeThi" asp-action="XemTruoc" asp-route-id="@(de["DeThiId"])"
+           class="btn btn-outline-secondary">Quay lại đề</a>
+    </div>
+
+    <article class="exam-paper">
+        <div class="text-center border-bottom mb-4 pb-3">
+            <h1 class="h3">@(laDapAn ? "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM" : "ĐỀ THI")</h1>
+            <h2 class="h4">@(de["TenDe"])</h2>
+            <p class="mb-1">Môn @(de["MaMon"]) – @(de["TenMon"])</p>
+            <p class="mb-1">Mã đề @(de["DeThiId"]) · Năm học @(de["NamHoc"]) · Học kỳ @(de["HocKy"])</p>
+            <p class="mb-0">Thời gian @(de["ThoiGianLamBai"]) phút · Thang điểm @(((decimal)de["ThangDiem"]).ToString("0.##"))</p>
+        </div>
+
+        @foreach (System.Data.DataRow bai in Model.Rows)
+        {
+            <section class="mb-4">
+                <h2 class="h5">Bài @(bai["ThuTu"]) (@(((decimal)bai["Diem"]).ToString("0.##")) điểm)</h2>
+                <p class="noi-dung-ban-in">@(bai["NoiDungBanSao"])</p>
+                @if (laDapAn)
+                {
+                    <h3 class="h6">Đáp án</h3>
+                    <p class="noi-dung-ban-in">@(bai["DapAnBanSao"])</p>
+                    <h3 class="h6">Hướng dẫn chấm</h3>
+                    <p class="noi-dung-ban-in">@(bai["HuongDanChamBanSao"])</p>
+                }
+            </section>
+        }
+    </article>
+</div>
