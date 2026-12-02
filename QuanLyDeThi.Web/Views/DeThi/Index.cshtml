@@ -104,13 +104,13 @@
 <div class="de-thi-create-page">
     <h1>Tạo đề theo chương</h1>
 
-    <form asp-controller="DeThi" asp-action="Index" method="get" class="card p-4 mb-4">
+<form asp-controller="DeThi" asp-action="Index" method="get" class="card p-4 mb-4">
         <div class="row g-3 align-items-end">
             <div class="col-md-5">
                 <label asp-for="MonHocId" class="form-label">Môn học</label>
                 <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select" required>
-                    <option value="">-- Chọn môn học --</option>
-                </select>
+            <option value="">-- Chọn môn học --</option>
+        </select>
             </div>
             <div class="col-md-3">
                 <label asp-for="LoaiDe" class="form-label">Loại đề</label>
@@ -120,58 +120,58 @@
                 </select>
             </div>
             <div class="col-md-4 d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-outline-primary">Hiện các chương</button>
-                <a asp-controller="DeThi" asp-action="DanhSach" class="btn btn-outline-secondary">Đề của tôi</a>
-            </div>
-        </div>
-    </form>
+        <button type="submit" class="btn btn-outline-primary">Hiện các chương</button>
+        <a asp-controller="DeThi" asp-action="DanhSach" class="btn btn-outline-secondary">Đề của tôi</a>
+    </div>
+</form>
 
-    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
 
-    @if (Model.MonHocId.HasValue && Model.Chuongs.Count == 0)
-    {
-        <p class="alert alert-info">Môn này chưa có chương. Trưởng bộ môn cần thêm chương trong phần Quản lý chương.</p>
-    }
+@if (Model.MonHocId.HasValue && Model.Chuongs.Count == 0)
+{
+    <p class="alert alert-info">Môn này chưa có chương. Trưởng bộ môn cần thêm chương trong phần Quản lý chương.</p>
+}
 
-    @if (Model.Chuongs.Count > 0)
-    {
-        <form asp-controller="DeThi" asp-action="Create" method="post" class="card p-4">
+@if (Model.Chuongs.Count > 0)
+{
+    <form asp-controller="DeThi" asp-action="Create" method="post" class="card p-4">
             <input type="hidden" name="MonHocId" value="@Model.MonHocId" />
             <input type="hidden" name="LoaiDe" value="@Model.LoaiDe" />
-            <div class="row g-3 mb-4">
-                <div class="col-md-6">
-                    <label asp-for="TenDe" class="form-label">Tên đề</label>
-                    <input asp-for="TenDe" maxlength="200" class="form-control" required />
-                </div>
-                <div class="col-md-6">
-                    <label asp-for="NamHoc" class="form-label">Năm học</label>
-                    <input asp-for="NamHoc" maxlength="20" placeholder="Ví dụ 2026-2027" class="form-control" required />
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="HocKy" class="form-label">Học kỳ</label>
-                    <select asp-for="HocKy" class="form-select" required>
-                        <option value="">-- Chọn học kỳ --</option>
-                        <option value="1">Học kỳ 1</option>
-                        <option value="2">Học kỳ 2</option>
-                        <option value="3">Học kỳ 3</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="ThoiGianLamBai" class="form-label">Thời gian (phút)</label>
-                    <input asp-for="ThoiGianLamBai" type="number" min="1" class="form-control" required />
-                </div>
-                <div class="col-md-4">
-                    <label asp-for="ThangDiem" class="form-label">Thang điểm</label>
-                    <input asp-for="ThangDiem" inputmode="decimal" maxlength="6" class="form-control" required />
-                </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label asp-for="TenDe" class="form-label">Tên đề</label>
+                <input asp-for="TenDe" maxlength="200" class="form-control" required />
             </div>
+            <div class="col-md-6">
+                <label asp-for="NamHoc" class="form-label">Năm học</label>
+                <input asp-for="NamHoc" maxlength="20" placeholder="Ví dụ 2026-2027" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="HocKy" class="form-label">Học kỳ</label>
+                <select asp-for="HocKy" class="form-select" required>
+                    <option value="">-- Chọn học kỳ --</option>
+                    <option value="1">Học kỳ 1</option>
+                    <option value="2">Học kỳ 2</option>
+                    <option value="3">Học kỳ 3</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ThoiGianLamBai" class="form-label">Thời gian (phút)</label>
+                <input asp-for="ThoiGianLamBai" type="number" min="1" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ThangDiem" class="form-label">Thang điểm</label>
+                <input asp-for="ThangDiem" inputmode="decimal" maxlength="6" class="form-control" required />
+            </div>
+        </div>
 
             <h2 class="h4">Phân bổ @HienThi.LoaiBai(Model.LoaiDe).ToLowerInvariant() theo chương</h2>
             <p>Chọn số @tenDonViThuong theo từng chương và mức độ. Sau đó nhập tổng điểm cho mỗi mức; hệ thống sẽ chia đều cho các @tenDonViThuong cùng mức trên toàn đề.</p>
             <div class="de-thi-chapter-list">
-                @for (var i = 0; i < Model.Chuongs.Count; i++)
-                {
-                    <input asp-for="Chuongs[i].ChuongId" type="hidden" />
+                    @for (var i = 0; i < Model.Chuongs.Count; i++)
+                    {
+
+                                <input asp-for="Chuongs[i].ChuongId" type="hidden" />
                     <section class="de-thi-chapter-card" aria-labelledby="chuong-tieu-de-@i">
                         <header class="de-thi-chapter-heading">
                             <span class="de-thi-chapter-number">@Model.Chuongs[i].SoChuong</span>
@@ -204,7 +204,7 @@
                             </div>
                         </div>
                     </section>
-                }
+                    }
             </div>
             <h3 class="h5 mt-3">Phân bổ điểm theo mức độ</h3>
             <p>Nhập tổng điểm của mỗi mức. Điểm sẽ được chia gần đều cho tất cả bài cùng mức trong các chương đã chọn.</p>
@@ -230,15 +230,14 @@
                         <small class="de-thi-score-summary"><span id="so-bai-muc-3">0 bài</span> · <span id="diem-moi-bai-muc-3">Chưa chọn bài</span></small>
                     </div>
                 </div>
-            </div>
+        </div>
             <p role="status" aria-live="polite">Tổng số bài <strong id="tong-so-bai">0</strong> · Tổng điểm đã phân bổ <strong id="tong-diem">0</strong> / <span id="thang-diem-hien">@Model.ThangDiem</span></p>
-            <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary">Tạo đề và xem trước</button>
-                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
-            </div>
-        </form>
-    }
-</div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Tạo đề và xem trước</button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+        </div>
+    </form>
+}
 
 @section Scripts {
     <script>
@@ -280,14 +279,11 @@
                     }
                 }
             }
-            if (tongSoBai) tongSoBai.textContent = soBai.toLocaleString('vi-VN');
-            if (tongDiem) tongDiem.textContent = diem.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-            if (thangDiemHien) thangDiemHien.textContent = thangDiem instanceof HTMLInputElement ? thangDiem.value || '0' : '0';
         }
+    </script>
 
         soBaiInputs.forEach(input => input.addEventListener('input', capNhatTong));
         diemMucInputs.forEach(input => input.addEventListener('input', capNhatTong));
         if (thangDiem instanceof HTMLInputElement) thangDiem.addEventListener('input', capNhatTong);
         capNhatTong();
-    </script>
 }

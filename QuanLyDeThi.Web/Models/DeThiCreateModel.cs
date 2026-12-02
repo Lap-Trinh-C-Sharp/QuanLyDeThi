@@ -29,6 +29,7 @@ public class ChuongDeModel
     public int SoBaiMuc1 { get; set; }
     public int SoBaiMuc2 { get; set; }
     public int SoBaiMuc3 { get; set; }
+
     [BindNever] public int SoChuong { get; set; }
     [BindNever] public string TenChuong { get; set; } = "";
     [BindNever] public int CoMuc1 { get; set; }

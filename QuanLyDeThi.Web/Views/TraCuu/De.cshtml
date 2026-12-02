@@ -27,27 +27,27 @@
     </div>
 </form>
 <div class="table-responsive">
-    <table class="table align-middle">
-        <thead><tr><th>Mã đề</th><th>Tên đề</th><th>Môn học</th><th>Số bài</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-        <tbody>
+<table class="table align-middle">
+    <thead><tr><th>Mã đề</th><th>Tên đề</th><th>Môn học</th><th>Số bài</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody>
             @if (Model.Bang.Rows.Count == 0)
             {
                 <tr><td colspan="6">Chưa có đề phù hợp với bộ lọc.</td></tr>
             }
-            @foreach (System.Data.DataRow row in Model.Bang.Rows)
-            {
-                <tr>
+    @foreach (System.Data.DataRow row in Model.Bang.Rows)
+    {
+        <tr>
                     <td>@row["DeThiId"]</td>
                     <td>@row["TenDe"]<small class="d-block text-muted">@HienThi.LoaiBai(row["LoaiDe"] as string)</small></td>
                     <td>@row["MaMon"] – @row["TenMon"]</td>
                     <td>@row["SoBai"]</td>
-                    <td>@((bool)row["NguonDaDuyet"] ? DeThiXemTruocModel.TenTrangThai(row["TrangThai"] as string) : "Đề cũ")</td>
-                    <td class="text-nowrap">
-                        <a asp-controller="DeThi" asp-action="XemTruoc" asp-route-id="@row["DeThiId"]" class="btn btn-outline-primary btn-sm">Xem đề</a>
-                        <a asp-controller="LichSu" asp-action="De" asp-route-id="@row["DeThiId"]" class="btn btn-outline-secondary btn-sm">Lịch sử</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+            <td>@((bool)row["NguonDaDuyet"] ? DeThiXemTruocModel.TenTrangThai(row["TrangThai"] as string) : "Đề cũ")</td>
+            <td class="text-nowrap">
+                <a asp-controller="DeThi" asp-action="XemTruoc" asp-route-id="@row["DeThiId"]" class="btn btn-outline-primary btn-sm">Xem đề</a>
+                <a asp-controller="LichSu" asp-action="De" asp-route-id="@row["DeThiId"]" class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
 </div>

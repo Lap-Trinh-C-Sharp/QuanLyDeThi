@@ -87,6 +87,7 @@ public class DeThiRepository(string connectionString)
                        b.NoiDung, b.DapAn, b.HuongDanCham, b.PhuongAnA, b.PhuongAnB, b.PhuongAnC, b.PhuongAnD,
                        ROW_NUMBER() OVER (PARTITION BY c.ChuongId, b.MucDo ORDER BY NEWID()) AS ViTri
                 FROM dbo.BaiTrongThuVien AS b WITH (HOLDLOCK)
+                JOIN @CauHinh AS h ON h.ChuongId = b.ChuongId AND h.MucDo = b.MucDo
                 JOIN dbo.Chuong AS c WITH (HOLDLOCK) ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
                 WHERE b.MonHocId = @MonHocId AND b.TrangThai = N'SanSang' AND b.LoaiBai = @LoaiDe
                   AND EXISTS (SELECT 1 FROM @CauHinh AS h WHERE h.ChuongId = b.ChuongId AND h.MucDo = b.MucDo)

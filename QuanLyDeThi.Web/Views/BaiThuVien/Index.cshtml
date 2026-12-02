@@ -38,24 +38,24 @@
            aria-current="@(laTracNghiem ? "page" : null)" class="btn @(laTracNghiem ? "btn-primary" : "btn-outline-primary")">Trắc nghiệm</a>
     </nav>
 
-    @if (TempData["ThanhCong"] is string thongBao)
-    {
-        <div class="alert alert-success" role="status">@thongBao</div>
-    }
-    @if (TempData["Loi"] is string loi)
-    {
-        <div class="alert alert-danger" role="alert">@loi</div>
-    }
+@if (TempData["ThanhCong"] is string thongBao)
+{
+    <div class="alert alert-success" role="status">@thongBao</div>
+}
+@if (TempData["Loi"] is string loi)
+{
+    <div class="alert alert-danger" role="alert">@loi</div>
+}
 
     @if (monHocs.Length == 0)
-    {
+{
         <div class="library-empty">
             <span class="library-subject-icon">@await Html.PartialAsync("_AppIcon", "book")</span>
             <p>Bạn chưa có bài @(laTracNghiem ? "trắc nghiệm" : "tự luận").</p>
         </div>
-    }
-    else
-    {
+}
+else
+{
         <div class="library-subjects">
             @foreach (var monHoc in monHocs)
             {
@@ -98,20 +98,20 @@
 
                                 <ul class="library-questions" role="list">
                                     @foreach (var bai in chuong)
-                                    {
+            {
                                         var baiId = bai.Field<int>("BaiId");
                                         var trangThai = bai.Field<string>("TrangThai");
                                         var chapThuan = bai.Field<bool?>("ChapThuan");
                                         var dangChoNgung = bai.Field<int?>("DeNghiId").HasValue && chapThuan is null;
-                                        var tenTrangThai = trangThai switch
-                                        {
-                                            "Nhap" => "Nháp",
-                                            "ChoDuyet" => "Chờ duyệt",
-                                            "YeuCauSua" => "Yêu cầu sửa",
-                                            "SanSang" => "Sẵn sàng",
-                                            "NgungSuDung" => "Ngừng sử dụng",
-                                            _ => "Chưa xác định"
-                                        };
+                var tenTrangThai = trangThai switch
+                {
+                    "Nhap" => "Nháp",
+                    "ChoDuyet" => "Chờ duyệt",
+                    "YeuCauSua" => "Yêu cầu sửa",
+                    "SanSang" => "Sẵn sàng",
+                    "NgungSuDung" => "Ngừng sử dụng",
+                    _ => "Chưa xác định"
+                };
 
                                         <li class="library-question">
                                             <div class="library-question-body">
@@ -130,29 +130,29 @@
                                                     <p class="library-feedback"><strong>Lý do yêu cầu sửa</strong> @lyDo</p>
                                                 }
                                                 @if (chapThuan == false)
-                                                {
+                        {
                                                     <p class="library-feedback">
                                                         <strong>Đề nghị ngừng sử dụng bị từ chối</strong> @(bai.Field<string>("LyDoXuLy"))
                                                     </p>
-                                                }
+                        }
                                             </div>
 
                                             <div class="library-question-actions" role="group" aria-label="Thao tác bài @baiId">
                                                 <a asp-controller="TraCuu" asp-action="BaiChiTiet" asp-route-id="@baiId"
-                                                   class="btn btn-outline-secondary btn-sm">Xem</a>
+                           class="btn btn-outline-secondary btn-sm">Xem</a>
                                                 <a asp-controller="LichSu" asp-action="Bai" asp-route-id="@baiId"
-                                                   class="btn btn-outline-secondary btn-sm">Lịch sử</a>
-                                                @if (trangThai is "Nhap" or "YeuCauSua")
-                                                {
+                           class="btn btn-outline-secondary btn-sm">Lịch sử</a>
+                        @if (trangThai is "Nhap" or "YeuCauSua")
+                        {
                                                     <a asp-controller="BaiThuVien" asp-action="Edit" asp-route-id="@baiId"
-                                                       class="btn btn-outline-primary btn-sm">Sửa</a>
-                                                }
+                               class="btn btn-outline-primary btn-sm">Sửa</a>
+                        }
                                                 @if (bai.Field<bool>("CoTheXoa"))
                                                 {
                                                     <form asp-controller="BaiThuVien" asp-action="Delete" asp-route-id="@baiId"
                                                           asp-route-loaiBai="@loaiBai" method="post" onsubmit="return confirm('Bạn muốn xóa bài nháp này?');">
                                                         <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
-                                                    </form>
+                        </form>
                                                 }
                                                 @if (trangThai == "SanSang" && !dangChoNgung)
                                                 {
@@ -169,5 +169,5 @@
                 </details>
             }
         </div>
-    }
+}
 </section>

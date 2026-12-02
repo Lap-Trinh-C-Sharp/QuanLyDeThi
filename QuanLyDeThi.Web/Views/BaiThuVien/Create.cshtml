@@ -110,6 +110,7 @@
             <textarea asp-for="DapAn" class="form-control" rows="3"></textarea>
         </div>
     }
+
     <div class="mb-3">
         <label asp-for="HuongDanCham" class="form-label">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</label>
         <textarea asp-for="HuongDanCham" class="form-control" rows="@(laTracNghiem ? 6 : 3)"></textarea>
