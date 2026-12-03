@@ -1,0 +1,11 @@
+﻿@model QuanLyDeThi.Web.Models.BoMonPhuTrachModel
+@{ var sua = Model.BoMonPhuTrachId.HasValue; ViewData["Title"] = sua ? "Sửa bộ môn phụ trách" : "Thêm bộ môn phụ trách"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@(sua ? "Edit" : "Create")" asp-route-id="@Model.BoMonPhuTrachId" method="post" class="card p-4">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <label asp-for="NganhId" class="form-label">Ngành</label>
+    <select asp-for="NganhId" asp-items="Model.Nganhs" class="form-select mb-3"><option value="">-- Chọn ngành --</option></select>
+    <label asp-for="TenBoMon" class="form-label">Tên bộ môn phụ trách</label>
+    <input asp-for="TenBoMon" class="form-control mb-3" maxlength="100" required />
+    <div class="d-flex gap-2"><button class="btn btn-primary">Lưu</button><a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a></div>
+</form>

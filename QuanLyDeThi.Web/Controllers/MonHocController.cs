@@ -17,8 +17,46 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
         if (!LayNguoiHienTai(out var actorId, out var role, out var boMonId)) return Forbid();
         var bang = service.LayDanhSach(tuKhoa, role == "QuanTriVien" ? null : boMonId);
         if (role == "TruongBoMon") bang = LocTheoMonDuocGiao(bang, actorId);
-        ViewData["TuKhoa"] = tuKhoa;
-        return View(bang);
+        var model = new MonHocDanhSachModel(bang) { TuKhoa = tuKhoa };
+        if (role == "QuanTriVien")
+        {
+            var taiKhoan = phanCong.LayTaiKhoanDuocPhanCong(null, "TruongBoMon");
+            foreach (var nganhId in bang.Rows.Cast<DataRow>().Select(row => (int)row["BoMonId"]).Distinct())
+            {
+                var danhSach = new List<SelectListItem>();
+                foreach (DataRow row in taiKhoan.Rows)
+                {
+                    if (row["BoMonId"] is not int taiKhoanNganh || taiKhoanNganh != nganhId) continue;
+                    var ten = row["HoTen"] as string;
+                    var dangNhap = (string)row["TenDangNhap"];
+                    danhSach.Add(new SelectListItem(
+                        string.IsNullOrWhiteSpace(ten) ? dangNhap : $"{ten} ({dangNhap})",
+                        ((int)row["TaiKhoanId"]).ToString()));
+                }
+                model.TruongBoMonsTheoNganh[nganhId] = danhSach;
+            }
+
+            foreach (DataRow row in phanCong.LayPhanCong(actorId, role, null).Rows)
+            {
+                if (row["VaiTroMonHoc"] is not string vaiTroMon || vaiTroMon != "TruongBoMon"
+                    || row["DangHoatDong"] is not true) continue;
+                var ten = row["HoTen"] as string;
+                var dangNhap = (string)row["TenDangNhap"];
+                model.TruongBoMonTheoMon[(int)row["MonHocId"]] = new TruongBoMonMonHoc(
+                    (int)row["NguoiDungId"], string.IsNullOrWhiteSpace(ten) ? dangNhap : $"{ten} ({dangNhap})");
+            }
+        }
+        return View(model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public IActionResult CapNhatTruongBoMon(int monHocId, int truongBoMonId, bool dangHoatDong)
+    {
+        if (!LayNguoiHienTai(out var actorId, out var role, out _) || role != "QuanTriVien") return Forbid();
+        var loi = phanCong.CapNhat(actorId, role, truongBoMonId, monHocId, dangHoatDong);
+        TempData[loi is null ? "ThanhCong" : "Loi"] = loi ??
+            (dangHoatDong ? "Đã giao Trưởng bộ môn phụ trách môn học." : "Đã gỡ Trưởng bộ môn khỏi môn học.");
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]

@@ -28,11 +28,11 @@
         </select>
     </div>
     <div class="mb-3" data-khoi-bo-mon>
-        <label asp-for="BoMonId" class="form-label">Bộ môn<span data-bo-mon-tuy-chon hidden> (tùy chọn)</span></label>
+        <label asp-for="BoMonId" class="form-label">Ngành<span data-bo-mon-tuy-chon hidden> (tùy chọn)</span></label>
         <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select" aria-describedby="huong-dan-bo-mon">
-            <option value="">-- Chọn bộ môn --</option>
+            <option value="">-- Chọn ngành --</option>
         </select>
-        <div id="huong-dan-bo-mon" class="form-text">Giáo viên và Trưởng bộ môn cần chọn bộ môn. Khảo thí có thể để trống.</div>
+        <div id="huong-dan-bo-mon" class="form-text">Giáo viên và Trưởng bộ môn cần chọn ngành. Môn phụ trách của Trưởng bộ môn sẽ được giao tại trang Quản lý môn học. Khảo thí có thể để trống.</div>
     </div>
     @if (!sua)
     {

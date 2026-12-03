@@ -1,63 +1,41 @@
 @model System.Data.DataTable
 
 @{
-    ViewData["Title"] = "Bài chờ duyệt";
+    ViewData["Title"] = "Đề chờ duyệt";
 }
 
-<h1>Bài chờ duyệt</h1>
-<div class="d-flex flex-wrap gap-2 mb-3">
-    <a asp-controller="DuyetBai" asp-action="DeNghiNgungSuDung" class="btn btn-outline-primary">Đề nghị ngừng sử dụng</a>
-    <a asp-controller="Chuong" asp-action="Index" class="btn btn-outline-primary">Quản lý chương</a>
-    <a asp-controller="TraCuu" asp-action="Bai" class="btn btn-outline-primary">Tra cứu thư viện</a>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
-</div>
-<p>Những bài Giáo viên đã gửi để bộ môn thẩm định trước khi đưa vào ngân hàng.</p>
-
-@if (TempData["ThanhCong"] is string thongBao)
-{
-    <div class="alert alert-success" role="status">@thongBao</div>
-}
-@if (TempData["Loi"] is string loi)
-{
-    <div class="alert alert-danger" role="alert">@loi</div>
-}
+<h1>Đề chờ duyệt</h1>
+<p>Danh sách đề đã được Khảo thí gửi đến ngành của bạn.</p>
 
 @if (Model.Rows.Count == 0)
 {
-    <p>Hiện chưa có bài chờ duyệt trong bộ môn.</p>
+    <p>Hiện chưa có đề chờ duyệt.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Mã đề</th>
+                <th scope="col">Tên đề</th>
+                <th scope="col">Môn học</th>
+                <th scope="col">Người gửi</th>
+                <th scope="col">Lượt gửi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow de in Model.Rows)
+            {
                 <tr>
-                    <th scope="col">Mã bài</th>
-                    <th scope="col">Môn học</th>
-                    <th scope="col">Chương</th>
-                    <th scope="col">Mức độ</th>
-                    <th scope="col">Người soạn</th>
-                    <th scope="col">Nội dung tóm tắt</th>
-                    <th scope="col">Thao tác</th>
+                    <td>@(de["DeThiId"])</td>
+                    <td>@(de["TenDe"])</td>
+                    <td>@(de["MaMon"]) - @(de["TenMon"])</td>
+                    <td>@(de["TenDangNhap"])</td>
+                    <td>@(de["LuotGui"])</td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach (System.Data.DataRow bai in Model.Rows)
-                {
-                    <tr>
-                        <td>@(bai["BaiId"])</td>
-                        <td>@(bai["MaMon"]) - @(bai["TenMon"])</td>
-                        <td>@(bai["SoChuong"] is int soChuong ? $"Chương {soChuong} – {bai["TenChuong"]}" : "Chưa phân chương")</td>
-                        <td>@(bai["MucDo"])</td>
-                        <td>@(bai["TenDangNhap"])</td>
-                        <td><small class="d-block text-muted">@HienThi.LoaiBai(bai["LoaiBai"] as string)</small>@(bai["TomTat"])</td>
-                        <td>
-                            <a asp-controller="DuyetBai" asp-action="ChiTiet"
-                               asp-route-id="@(bai["BaiId"])" class="btn btn-outline-primary btn-sm">Xem bài</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+            }
+        </tbody>
+    </table>
 }
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>

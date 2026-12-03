@@ -118,7 +118,7 @@ public class MonHocRepository(string connectionString)
         }
         catch (SqlException ex) when (ex.Number == 547)
         {
-            return "Bộ môn không hợp lệ. Hãy chọn lại.";
+            return "Ngành không hợp lệ. Hãy chọn lại.";
         }
     }
 

@@ -39,7 +39,7 @@ public sealed class TongQuanVaiTroModel
         var trangThais = new List<TrangThaiTongQuan>
         {
             new("SanSang", "Đã duyệt", "ready", daDuyet),
-            new("ChoDuyet", "Chờ duyệt trong bộ môn", "pending", Dem("ChoDuyet")),
+            new("ChoDuyet", "Chờ duyệt trong ngành", "pending", Dem("ChoDuyet")),
             new("YeuCauSua", "Yêu cầu sửa", "returned", yeuCauSua),
             new("Nhap", "Bản nháp", "draft", Dem("Nhap"))
         };
@@ -50,11 +50,11 @@ public sealed class TongQuanVaiTroModel
 
         return new TongQuanVaiTroModel
         {
-            TieuDe = "Tổng quan bộ môn",
-            PhamVi = "Thư viện bài và hàng chờ duyệt trong bộ môn của bạn.",
+            TieuDe = "Tổng quan ngành",
+            PhamVi = "Thư viện bài và hàng chờ duyệt trong ngành của bạn.",
             ChiSo = new[]
             {
-                new ChiSoTongQuan("Bài trong bộ môn", tong, "book", "all", new("TraCuu", "Bai", "Tra cứu thư viện")),
+                new ChiSoTongQuan("Bài trong ngành", tong, "book", "all", new("TraCuu", "Bai", "Tra cứu thư viện")),
                 new ChiSoTongQuan("Bài cần bạn duyệt", tongChoDuyet, "history", "pending", new("DuyetBai", "Index", "Bài chờ duyệt")),
                 new ChiSoTongQuan("Đã duyệt", daDuyet, "check", "ready", new("TraCuu", "Bai", "Bài đã duyệt", TrangThai: "SanSang")),
                 new ChiSoTongQuan("Yêu cầu sửa", yeuCauSua, "file", "returned", new("TraCuu", "Bai", "Bài yêu cầu sửa", TrangThai: "YeuCauSua"))
@@ -70,7 +70,7 @@ public sealed class TongQuanVaiTroModel
                     $"Bài #{id} · {row["MaMon"]} · {chuong} · Mức {row["MucDo"]} · {row["TenDangNhap"]}",
                     "pending", "file", new("DuyetBai", "ChiTiet", "Xem để duyệt", id));
             }).ToArray(),
-            TieuDeBieuDo = "Trạng thái thư viện bộ môn",
+            TieuDeBieuDo = "Trạng thái thư viện ngành",
             DonVi = "bài",
             TongBieuDo = tong,
             TrangThais = trangThais,
@@ -129,13 +129,13 @@ public sealed class TongQuanVaiTroModel
         return new TongQuanVaiTroModel
         {
             TieuDe = "Tổng quan quản trị",
-            PhamVi = "Tài khoản và bộ môn trong hệ thống.",
+            PhamVi = "Tài khoản và ngành trong hệ thống.",
             ChiSo = new[]
             {
                 new ChiSoTongQuan("Tổng tài khoản", tong, "users", "all", new("QuanTriTaiKhoan", "Index", "Danh sách tài khoản")),
                 new ChiSoTongQuan("Đang hoạt động", dangHoatDong, "check", "ready", new("QuanTriTaiKhoan", "Index", "Tài khoản hoạt động", BiKhoa: "false")),
                 new ChiSoTongQuan("Đang khóa", daKhoa, "file", "returned", linkDaKhoa),
-                new ChiSoTongQuan("Bộ môn", thongKe.Field<long>("TongBoMon"), "building", "draft", new("BoMon", "Index", "Danh sách bộ môn"))
+                new ChiSoTongQuan("Ngành", thongKe.Field<long>("TongBoMon"), "building", "draft", new("BoMon", "Index", "Danh sách bộ môn"))
             },
             TieuDeViec = "Tài khoản đang khóa",
             KhongCoViec = "Hiện chưa có tài khoản nào đang khóa.",

@@ -21,7 +21,7 @@
         </select>
     </div>
     <div class="col-md-3">
-        <label asp-for="BoMonId" class="form-label">Bộ môn</label>
+        <label asp-for="BoMonId" class="form-label">Ngành</label>
         <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select"><option value="">Tất cả</option></select>
     </div>
     <div class="col-md-2">
@@ -40,7 +40,7 @@
 </div>
 <div class="table-responsive">
     <table class="table align-middle">
-        <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Bộ môn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Ngành</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
         <tbody>
             @if (Model.Bang.Rows.Count == 0)
             {
@@ -51,13 +51,13 @@
                 var khoa = (bool)row["BiKhoa"];
                 var choDatMatKhau = (bool)row["CanDatMatKhau"];
                 var laQuanTriGoc = row["VaiTro"] is "QuanTriVien";
-                var boMon = row["TenBoMon"] as string ?? "Toàn hệ thống";
+                var nganh = row["TenBoMon"] as string ?? "Toàn hệ thống";
                 <tr>
                     <td>@row["TenDangNhap"]</td>
                     <td class="text-break">@(row["HoTen"] as string ?? "—")</td>
                     <td class="text-break">@(row["Email"] as string ?? "—")</td>
                     <td>@(laQuanTriGoc ? "Quản trị viên gốc" : HienThi.VaiTro(row["VaiTro"] as string))</td>
-                    <td>@boMon</td>
+                    <td>@nganh</td>
                     <td>@(khoa ? "Đã khóa" : choDatMatKhau ? "Chờ đặt mật khẩu" : "Hoạt động")</td>
                     <td class="text-nowrap">
                         @if (laQuanTriGoc)

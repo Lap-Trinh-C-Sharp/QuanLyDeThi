@@ -21,7 +21,7 @@ public static class DieuHuongUngDung
                 ds.Add(new("Phân công giáo viên", "Giao hoặc thu hồi quyền giáo viên theo môn bạn phụ trách.", "PhanCongMonHoc", "Index", "Phân công môn", "users", "blue"));
                 ds.Add(new("Quản lý chương", "Thiết lập các chương theo đề cương môn học.", "Chuong", "Index", "Quản lý chương", "layers", "blue"));
                 ds.Add(new("Duyệt bài thư viện", "Kiểm tra nội dung, chương và mức độ của bài được gửi duyệt.", "DuyetBai", "Index", "Bài chờ duyệt", "check", "amber"));
-                ds.Add(new("Tra cứu thư viện", "Tìm bài và xem phản hồi trong phạm vi bộ môn.", "TraCuu", "Bai", "Tra cứu bài", "search", "purple"));
+                ds.Add(new("Tra cứu thư viện", "Tìm bài và xem phản hồi trong phạm vi ngành.", "TraCuu", "Bai", "Tra cứu bài", "search", "purple"));
                 break;
             case "KhaoThi":
                 ds.Add(new("Tạo đề ngẫu nhiên", "Chọn số bài từng chương và mức độ từ thư viện đã duyệt.", "DeThi", "Index", "Tạo đề", "shuffle", "green"));
@@ -29,10 +29,9 @@ public static class DieuHuongUngDung
                 ds.Add(new("Tra cứu đề", "Tìm đề của bạn theo môn, trạng thái và ngày tạo.", "TraCuu", "De", "Tra cứu đề", "search", "purple"));
                 break;
             case "QuanTriVien":
-                ds.Add(new("Quản lý tài khoản", "Tạo tài khoản, gán vai trò, bộ môn và quản lý trạng thái.", "QuanTriTaiKhoan", "Index", "Tài khoản", "users", "green"));
-                ds.Add(new("Quản lý bộ môn", "Cập nhật danh sách bộ môn và kiểm tra dữ liệu tham chiếu.", "BoMon", "Index", "Bộ môn", "building", "blue"));
-                ds.Add(new("Quản lý môn học", "Tạo và cập nhật danh mục môn học.", "MonHoc", "Index", "Môn học", "book", "purple"));
-                ds.Add(new("Phân công trưởng bộ môn", "Chỉ định trưởng bộ môn cho từng môn học.", "PhanCongMonHoc", "Index", "Phân công môn", "users", "amber"));
+                ds.Add(new("Quản lý tài khoản", "Tạo tài khoản, gán vai trò, ngành và quản lý trạng thái.", "QuanTriTaiKhoan", "Index", "Tài khoản", "users", "green"));
+                ds.Add(new("Quản lý ngành", "Cập nhật danh sách ngành và kiểm tra dữ liệu tham chiếu.", "BoMon", "Index", "Ngành", "building", "blue"));
+                ds.Add(new("Quản lý môn học", "Tạo môn học và phân công trưởng bộ môn phụ trách từng môn.", "MonHoc", "Index", "Môn học", "book", "purple"));
                 ds.Add(new("Quản lý chương", "Quản lý chương kiến thức của các môn trong hệ thống.", "Chuong", "Index", "Quản lý chương", "layers", "purple"));
                 break;
         }

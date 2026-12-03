@@ -41,7 +41,7 @@ public class QuanTriTaiKhoanController(QuanTriTaiKhoanService service, GuiMatKha
             HoTen = row["HoTen"] as string,
             Email = row["Email"] as string,
             VaiTro = (string)row["VaiTro"],
-            BoMonId = row["BoMonId"] as int?
+            BoMonId = row["BoMonId"] as int?,
         });
     }
 
@@ -79,8 +79,7 @@ public class QuanTriTaiKhoanController(QuanTriTaiKhoanService service, GuiMatKha
         model.TaiKhoanId = id;
         if (ModelState.IsValid)
         {
-            var loi = service.Luu(id, model.TenDangNhap, model.VaiTro, model.BoMonId, actor,
-                model.HoTen, model.Email);
+            var loi = service.Luu(id, model.TenDangNhap, model.VaiTro, model.BoMonId, actor, model.HoTen, model.Email);
             if (loi is null)
             {
                 if (id.HasValue)

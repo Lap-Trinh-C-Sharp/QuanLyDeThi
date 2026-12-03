@@ -31,7 +31,7 @@ public class BoMonController(BoMonService service) : Controller
     {
         if (NguoiThucHienId is not int actor) return Forbid();
         var loi = service.Xoa(id, actor);
-        TempData[loi is null ? "ThanhCong" : "Loi"] = loi ?? "Đã xóa bộ môn.";
+        TempData[loi is null ? "ThanhCong" : "Loi"] = loi ?? "Đã xóa ngành.";
         return RedirectToAction(nameof(Index));
     }
     private IActionResult Luu(int? id, BoMonModel model)
@@ -44,7 +44,7 @@ public class BoMonController(BoMonService service) : Controller
             var loi = service.Luu(id, model.TenBoMon, actor);
             if (loi is null)
             {
-                TempData["ThanhCong"] = id.HasValue ? "Đã sửa bộ môn." : "Đã thêm bộ môn.";
+                TempData["ThanhCong"] = id.HasValue ? "Đã sửa ngành." : "Đã thêm ngành.";
                 return RedirectToAction(nameof(Index));
             }
             ModelState.AddModelError("", loi);

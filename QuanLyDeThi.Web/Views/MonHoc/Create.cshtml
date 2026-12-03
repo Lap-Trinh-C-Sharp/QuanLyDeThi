@@ -32,7 +32,7 @@
     </div>
 
     <div class="mb-3">
-        <label asp-for="BoMonId" class="form-label">Bộ môn</label>
+        <label asp-for="BoMonId" class="form-label">Ngành</label>
         @if (Model.MonHocId.HasValue)
         {
             <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select" disabled></select>
@@ -40,7 +40,7 @@
         else
         {
             <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select">
-                <option value="">-- Chọn bộ môn --</option>
+                <option value="">-- Chọn ngành --</option>
             </select>
         }
     </div>

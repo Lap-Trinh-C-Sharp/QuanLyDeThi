@@ -29,7 +29,7 @@ public class QuanTriTaiKhoanService(QuanTriTaiKhoanRepository repository, MonHoc
         if (vaiTro is not ("GiaoVien" or "TruongBoMon" or "KhaoThi"))
             return "Chỉ có thể cấp vai trò Giáo viên, Trưởng bộ môn hoặc Khảo thí tại đây.";
         if (boMonId is <= 0 || (boMonId is null && vaiTro != "KhaoThi"))
-            return "Bạn cần chọn bộ môn hợp lệ.";
+            return "Bạn cần chọn ngành hợp lệ.";
         hoTen = string.IsNullOrWhiteSpace(hoTen) ? null : hoTen.Trim();
         email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
         if (hoTen is null && id is null) return "Bạn cần nhập họ và tên.";

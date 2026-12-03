@@ -45,9 +45,12 @@ public static class HienThi
         "SuaTaiKhoan" => "Sửa tài khoản",
         "KhoaTaiKhoan" => "Khóa tài khoản",
         "MoKhoaTaiKhoan" => "Mở khóa tài khoản",
-        "ThemBoMon" => "Thêm bộ môn",
-        "SuaBoMon" => "Sửa bộ môn",
-        "XoaBoMon" => "Xóa bộ môn",
+        "ThemBoMon" => "Thêm ngành",
+        "SuaBoMon" => "Sửa ngành",
+        "XoaBoMon" => "Xóa ngành",
+        "ThemNganh" => "Thêm ngành",
+        "SuaNganh" => "Sửa ngành",
+        "XoaNganh" => "Xóa ngành",
         "GuiDuyet" => "Gửi duyệt đề theo luồng cũ",
         _ => giaTri ?? ""
     };

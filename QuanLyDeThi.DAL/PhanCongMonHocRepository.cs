@@ -119,14 +119,14 @@ public sealed class PhanCongMonHocRepository(string connectionString)
             BEGIN
                 IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@ActorId AND VaiTro=N'QuanTriVien' AND BiKhoa=0)
                    OR NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@TargetId AND VaiTro=N'TruongBoMon' AND BoMonId=@BoMonId AND BiKhoa=0)
-                BEGIN SELECT N'Chỉ quản trị viên mới được phân công trưởng bộ môn trong cùng bộ môn.'; RETURN; END;
+                BEGIN SELECT N'Chỉ quản trị viên mới được phân công trưởng bộ môn trong cùng ngành.'; RETURN; END;
             END
             ELSE IF @ActorRole = N'TruongBoMon'
             BEGIN
                 IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@ActorId AND VaiTro=N'TruongBoMon' AND BoMonId=@BoMonId AND BiKhoa=0)
                    OR NOT EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc WHERE NguoiDungId=@ActorId AND MonHocId=@MonHocId AND VaiTroMonHoc=N'TruongBoMon' AND DangHoatDong=1)
                    OR NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@TargetId AND VaiTro=N'GiaoVien' AND BoMonId=@BoMonId AND BiKhoa=0)
-                BEGIN SELECT N'Bạn chỉ được phân công giáo viên vào môn mình phụ trách và cùng bộ môn.'; RETURN; END;
+                BEGIN SELECT N'Bạn chỉ được phân công giáo viên vào môn mình phụ trách và cùng ngành.'; RETURN; END;
             END
             ELSE BEGIN SELECT N'Vai trò không được phép phân công.'; RETURN; END;
 

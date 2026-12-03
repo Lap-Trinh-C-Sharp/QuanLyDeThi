@@ -32,14 +32,14 @@ public class QuanTriTaiKhoanRepository(string connectionString)
         using var command = new SqlCommand(sql, connection);
         connection.Open();
         if (command.ExecuteScalar() is not int ketQua || ketQua != 1)
-            throw new InvalidOperationException("Hãy cài bản Kích hoạt tài khoản qua email và chạy 04_QuenMatKhau.sql trên đúng database QuanLyDeThiMoi.");
+            throw new InvalidOperationException("Hãy cài bản Kích hoạt tài khoản qua email, chạy 04_QuenMatKhau.sql trên đúng database QuanLyDeThiMoi.");
     }
 
     public DataTable LayDanhSach(string? tuKhoa, string? vaiTro, int? boMonId, bool? biKhoa)
     {
         const string sql = """
-            SELECT t.TaiKhoanId, t.TenDangNhap, t.HoTen, t.Email, t.VaiTro, t.BoMonId, b.TenBoMon, t.BiKhoa,
-                   t.CanDatMatKhau
+            SELECT t.TaiKhoanId, t.TenDangNhap, t.HoTen, t.Email, t.VaiTro, t.BoMonId, b.TenBoMon,
+                   t.BiKhoa, t.CanDatMatKhau
             FROM dbo.TaiKhoan AS t
             LEFT JOIN dbo.BoMon AS b ON b.BoMonId = t.BoMonId
             WHERE (@TuKhoa = N'' OR t.TenDangNhap LIKE @Mau)
@@ -87,7 +87,7 @@ public class QuanTriTaiKhoanRepository(string connectionString)
             IF (@VaiTro <> N'KhaoThi' AND @BoMonId IS NULL)
                 OR (@BoMonId IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.BoMon WHERE BoMonId = @BoMonId))
             BEGIN
-                SELECT N'Bộ môn không còn tồn tại.';
+                SELECT N'Ngành không còn tồn tại.';
                 RETURN;
             END;
 
@@ -168,13 +168,14 @@ public class QuanTriTaiKhoanRepository(string connectionString)
             VALUES (N'TaiKhoan', @Id, CASE WHEN @TenCu IS NULL THEN N'ThemTaiKhoan' ELSE N'SuaTaiKhoan' END,
                     @NguoiThucHienId, CONCAT(@Ten, N' / ', @VaiTro, N' / ',
                         CASE WHEN @BoMonId IS NULL THEN N'Toàn hệ thống'
-                             ELSE CONCAT(N'Bộ môn ', @BoMonId) END));
+                             ELSE CONCAT(N'Ngành ', @BoMonId) END));
             SELECT CAST(NULL AS nvarchar(500));
             """;
         return ThucHien(sql, SoNguyen("@Id", id), VanBan("@Ten", 50, ten),
             VanBan("@Hash", 256, hash), VanBan("@VaiTro", 20, vaiTro),
             VanBan("@HoTen", 150, hoTen), VanBan("@Email", 254, email),
-            SoNguyen("@BoMonId", boMonId), SoNguyen("@NguoiThucHienId", nguoiThucHienId),
+            SoNguyen("@BoMonId", boMonId),
+            SoNguyen("@NguoiThucHienId", nguoiThucHienId),
             new SqlParameter("@LucCapNhat", SqlDbType.DateTime2) { Scale = 7, Value = DateTime.UtcNow });
     }
 

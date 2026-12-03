@@ -322,20 +322,22 @@
                 <div class="exam-code">MÃ ĐỀ<br>@maDe</div>
             </div>
             <hr class="exam-rule">
-            <h1 class="exam-title">@(laDapAn
+            <h1 class="exam-title">
+                @(laDapAn
                 ? (laHonHop ? "ĐÁP ÁN, LỜI GIẢI VÀ HƯỚNG DẪN CHẤM" : (laTracNghiem ? "ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT" : "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM"))
-                : "ĐỀ THI KẾT THÚC HỌC PHẦN")</h1>
+                : "ĐỀ THI KẾT THÚC HỌC PHẦN")
+            </h1>
             <h2 class="exam-name">@(de["TenDe"])</h2>
             <p class="exam-subtitle">Hình thức: @QuanLyDeThi.Web.Models.HienThi.LoaiBai(loaiDe)</p>
 
             <div class="exam-meta">
                 <p><strong>Môn học:</strong> @(de["MaMon"]) – @(de["TenMon"])</p>
-                <p><strong>Bộ môn:</strong> @(tenBoMon)</p>
+                <p><strong>Ngành:</strong> @(tenBoMon)</p>
                 <p><strong>Năm học:</strong> @(de["NamHoc"])</p>
                 <p><strong>Học kỳ:</strong> @(de["HocKy"])</p>
                 <p><strong>Thời gian:</strong> @(de["ThoiGianLamBai"]) phút</p>
                 <p><strong>Thang điểm:</strong> @(((decimal)de["ThangDiem"]).ToString("0.##"))</p>
-        </div>
+            </div>
         </header>
 
         @if (!laDapAn)

@@ -59,7 +59,7 @@ public class BoMonRepository(string connectionString)
                 SELECT @TenCu = TenBoMon FROM dbo.BoMon WITH (UPDLOCK, HOLDLOCK) WHERE BoMonId = @Id;
                 IF @TenCu IS NULL
                 BEGIN
-                    SELECT N'Bộ môn không còn tồn tại.';
+                    SELECT N'Ngành không còn tồn tại.';
                     RETURN;
                 END;
             END;
@@ -68,7 +68,7 @@ public class BoMonRepository(string connectionString)
                 IF EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE BoMonId = @Id)
                    OR EXISTS (SELECT 1 FROM dbo.MonHoc WHERE BoMonId = @Id)
                 BEGIN
-                    SELECT N'Bộ môn đang có tài khoản hoặc môn học tham chiếu.';
+                    SELECT N'Ngành đang có tài khoản hoặc môn học tham chiếu.';
                     RETURN;
                 END;
                 DELETE FROM dbo.BoMon WHERE BoMonId = @Id;
@@ -78,7 +78,7 @@ public class BoMonRepository(string connectionString)
                 IF EXISTS (SELECT 1 FROM dbo.BoMon WITH (UPDLOCK, HOLDLOCK)
                            WHERE TenBoMon = @Ten AND (@Id IS NULL OR BoMonId <> @Id))
                 BEGIN
-                    SELECT N'Tên bộ môn đã tồn tại.';
+                    SELECT N'Tên ngành đã tồn tại.';
                     RETURN;
                 END;
                 IF @Id IS NULL
@@ -90,8 +90,8 @@ public class BoMonRepository(string connectionString)
                     UPDATE dbo.BoMon SET TenBoMon = @Ten WHERE BoMonId = @Id;
             END;
             INSERT INTO dbo.HistoryLog (LoaiDoiTuong, DoiTuongId, HanhDong, NguoiThucHienId, GhiChu)
-            VALUES (N'BoMon', @Id,
-                    CASE WHEN @Xoa = 1 THEN N'XoaBoMon' WHEN @TenCu IS NULL THEN N'ThemBoMon' ELSE N'SuaBoMon' END,
+            VALUES (N'Nganh', @Id,
+                    CASE WHEN @Xoa = 1 THEN N'XoaNganh' WHEN @TenCu IS NULL THEN N'ThemNganh' ELSE N'SuaNganh' END,
                     @NguoiThucHienId, CASE WHEN @Xoa = 1 THEN @TenCu ELSE @Ten END);
             SELECT CAST(NULL AS nvarchar(500));
             """;
@@ -112,11 +112,11 @@ public class BoMonRepository(string connectionString)
         }
         catch (SqlException ex) when (ex.Number == 547)
         {
-            return "Bộ môn đang có dữ liệu tham chiếu.";
+            return "Ngành đang có dữ liệu tham chiếu.";
         }
         catch (SqlException ex) when (ex.Number is 2601 or 2627)
         {
-            return "Tên bộ môn đã tồn tại.";
+            return "Tên ngành đã tồn tại.";
         }
     }
 }

@@ -161,7 +161,7 @@ public class TheoDoiRepository(string connectionString)
             LEFT JOIN dbo.MonHoc AS mb ON mb.MonHocId = b.MonHocId
             LEFT JOIN dbo.DeThi AS d ON h.LoaiDoiTuong = N'DeThi' AND d.DeThiId = h.DoiTuongId
             LEFT JOIN dbo.TaiKhoan AS t ON h.LoaiDoiTuong = N'TaiKhoan' AND t.TaiKhoanId = h.DoiTuongId
-            LEFT JOIN dbo.BoMon AS bm ON h.LoaiDoiTuong = N'BoMon' AND bm.BoMonId = h.DoiTuongId
+            LEFT JOIN dbo.BoMon AS bm ON h.LoaiDoiTuong IN (N'BoMon', N'Nganh') AND bm.BoMonId = h.DoiTuongId
             WHERE (@BaiId IS NULL OR (h.LoaiDoiTuong = N'BaiThuVien' AND h.DoiTuongId = @BaiId))
               AND (@DeThiId IS NULL OR (h.LoaiDoiTuong = N'DeThi' AND h.DoiTuongId = @DeThiId))
               AND (
@@ -176,7 +176,7 @@ public class TheoDoiRepository(string connectionString)
                       AND p.MonHocId=mb.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1))
                 OR (@VaiTro = N'KhaoThi' AND h.LoaiDoiTuong = N'DeThi'
                     AND COALESCE(h.NguoiSoHuuId, d.NguoiTaoId) = @NguoiId)
-                OR (@VaiTro = N'QuanTriVien' AND h.LoaiDoiTuong IN (N'TaiKhoan', N'BoMon'))
+                OR (@VaiTro = N'QuanTriVien' AND h.LoaiDoiTuong IN (N'TaiKhoan', N'BoMon', N'Nganh'))
               )
             ORDER BY h.HistoryLogId DESC;
             """;

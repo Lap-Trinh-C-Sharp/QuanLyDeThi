@@ -14,9 +14,11 @@
         boMon.disabled = !daChonVaiTro;
         boMon.required = daChonVaiTro && !laKhaoThi;
         tuyChon.hidden = !laKhaoThi;
-        boMon.options[0].text = laKhaoThi ? "Không gán bộ môn" : "-- Chọn bộ môn --";
+        boMon.options[0].text = laKhaoThi ? "Không gán ngành" : "-- Chọn ngành --";
+
     }
 
     vaiTro.addEventListener("change", capNhatBoMon);
+    boMon.addEventListener("change", capNhatBoMon);
     capNhatBoMon();
 })();

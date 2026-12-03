@@ -39,7 +39,7 @@ public class TheoDoiService(TheoDoiRepository repository, MonHocRepository monHo
     public (DataTable TheoMon, DataTable ChoDuyet, DataTable HoatDong) LayTongQuanTruongBoMon(NguoiDungTheoDoi nguoi)
     {
         KiemTraVaiTro(nguoi, "TruongBoMon");
-        var boMonId = nguoi.BoMonId ?? throw new ArgumentException("Trưởng bộ môn cần có bộ môn.", nameof(nguoi));
+        var boMonId = nguoi.BoMonId ?? throw new ArgumentException("Trưởng bộ môn cần có ngành.", nameof(nguoi));
         return (BaoCaoBai(nguoi, null, null, null), baiRepository.LayChoDuyet(boMonId, nguoi.Id, gioiHan: 4),
             LayHoatDongTongQuan(nguoi));
     }

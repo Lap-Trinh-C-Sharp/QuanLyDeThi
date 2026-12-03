@@ -16,6 +16,7 @@ public sealed class PhanCongMonHocController(PhanCongMonHocService service) : Co
     {
         if (!LayNguoiHienTai(out var actorId, out var role, out var boMonId))
             return Forbid();
+        if (role == "QuanTriVien") return RedirectToAction("Index", "MonHoc");
 
         return View(TaoModel(actorId, role, boMonId));
     }

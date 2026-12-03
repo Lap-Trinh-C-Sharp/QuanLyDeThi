@@ -102,7 +102,7 @@ public class BaiThuVienService(
         return repository.XuLyDeNghiNgungSuDung(deNghiId, boMonId, nguoiDuyetId, chapThuan,
             string.IsNullOrEmpty(ghiChu) ? null : ghiChu)
             ? null
-            : "Đề nghị không còn chờ xử lý hoặc nằm ngoài phạm vi bộ môn.";
+            : "Đề nghị không còn chờ xử lý hoặc nằm ngoài phạm vi ngành.";
     }
 
     public string? XuLyDuyet(int baiId, int luotGui, int boMonId, int nguoiDuyetId,

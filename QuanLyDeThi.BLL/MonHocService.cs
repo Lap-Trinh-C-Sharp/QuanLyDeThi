@@ -34,7 +34,7 @@ public class MonHocService(MonHocRepository repository)
             return "Số tín chỉ phải lớn hơn 0.";
 
         if (boMonId is null or <= 0)
-            return "Bạn cần chọn bộ môn.";
+            return "Bạn cần chọn ngành.";
 
         return id.HasValue
             ? repository.Sua(id.Value, ma, ten, soTinChi.Value, boMonId.Value)
