@@ -23,6 +23,7 @@
            aria-current="@(!laTracNghiem ? "page" : null)" class="btn @(!laTracNghiem ? "btn-primary" : "btn-outline-primary")">Tự luận</a>
         <a asp-action="Create" asp-route-loaiBai="TracNghiem"
            aria-current="@(laTracNghiem ? "page" : null)" class="btn @(laTracNghiem ? "btn-primary" : "btn-outline-primary")">Trắc nghiệm</a>
+        <a asp-controller="BaiThuVienNhieu" asp-action="Create" asp-route-loaiBai="@Model.LoaiBai" class="btn btn-outline-success">Thêm nhiều bài cùng lúc</a>
     </nav>
 }
 
@@ -110,7 +111,6 @@
             <textarea asp-for="DapAn" class="form-control" rows="3"></textarea>
         </div>
     }
-
     <div class="mb-3">
         <label asp-for="HuongDanCham" class="form-label">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</label>
         <textarea asp-for="HuongDanCham" class="form-control" rows="@(laTracNghiem ? 6 : 3)"></textarea>

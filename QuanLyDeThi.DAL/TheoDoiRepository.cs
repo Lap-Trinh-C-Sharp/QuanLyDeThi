@@ -154,7 +154,7 @@ public class TheoDoiRepository(string connectionString)
         const string sql = """
             SELECT TOP (@GioiHan) h.HistoryLogId, h.LoaiDoiTuong, h.DoiTuongId, h.HanhDong, h.LuotGui,
                    h.GhiChu, h.ThoiDiem, actor.TenDangNhap AS NguoiThucHien,
-                   COALESCE(d.TenDe, LEFT(b.NoiDung, 60), t.TenDangNhap, bm.TenBoMon) AS TenDoiTuong
+                   COALESCE(d.TenDe, LEFT(b.NoiDung, 60), t.TenDangNhap, bp.TenBoMon, bm.TenBoMon) AS TenDoiTuong
             FROM dbo.HistoryLog AS h
             JOIN dbo.TaiKhoan AS actor ON actor.TaiKhoanId = h.NguoiThucHienId
             LEFT JOIN dbo.BaiTrongThuVien AS b ON h.LoaiDoiTuong = N'BaiThuVien' AND b.BaiId = h.DoiTuongId
@@ -162,6 +162,7 @@ public class TheoDoiRepository(string connectionString)
             LEFT JOIN dbo.DeThi AS d ON h.LoaiDoiTuong = N'DeThi' AND d.DeThiId = h.DoiTuongId
             LEFT JOIN dbo.TaiKhoan AS t ON h.LoaiDoiTuong = N'TaiKhoan' AND t.TaiKhoanId = h.DoiTuongId
             LEFT JOIN dbo.BoMon AS bm ON h.LoaiDoiTuong IN (N'BoMon', N'Nganh') AND bm.BoMonId = h.DoiTuongId
+            LEFT JOIN dbo.BoMonPhuTrach AS bp ON h.LoaiDoiTuong = N'BoMonPhuTrach' AND bp.BoMonPhuTrachId = h.DoiTuongId
             WHERE (@BaiId IS NULL OR (h.LoaiDoiTuong = N'BaiThuVien' AND h.DoiTuongId = @BaiId))
               AND (@DeThiId IS NULL OR (h.LoaiDoiTuong = N'DeThi' AND h.DoiTuongId = @DeThiId))
               AND (
@@ -176,7 +177,7 @@ public class TheoDoiRepository(string connectionString)
                       AND p.MonHocId=mb.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1))
                 OR (@VaiTro = N'KhaoThi' AND h.LoaiDoiTuong = N'DeThi'
                     AND COALESCE(h.NguoiSoHuuId, d.NguoiTaoId) = @NguoiId)
-                OR (@VaiTro = N'QuanTriVien' AND h.LoaiDoiTuong IN (N'TaiKhoan', N'BoMon', N'Nganh'))
+                OR (@VaiTro = N'QuanTriVien' AND h.LoaiDoiTuong IN (N'TaiKhoan', N'BoMon', N'Nganh', N'BoMonPhuTrach'))
               )
             ORDER BY h.HistoryLogId DESC;
             """;

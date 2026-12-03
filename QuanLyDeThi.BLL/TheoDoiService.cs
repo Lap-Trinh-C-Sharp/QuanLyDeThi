@@ -14,7 +14,9 @@ public class TheoDoiService(TheoDoiRepository repository, MonHocRepository monHo
             ? phanCongRepository.LayMonDuocGiao(nguoi.Id, nguoi.VaiTro)
             : monHocRepository.LayDanhSach();
     public DataTable LayChuong(NguoiDungTheoDoi nguoi, int monHocId)
-        => baiRepository.LayChuong(monHocId, nguoi.BoMonId, nguoi.Id, nguoi.VaiTro);
+        => monHocId > 0
+            ? baiRepository.LayChuong(monHocId, nguoi.BoMonId, nguoi.Id, nguoi.VaiTro)
+            : new DataTable();
     public DataTable TimBai(NguoiDungTheoDoi nguoi, string? tuKhoa, int? monHocId, int? chuongId, int? mucDo, string? trangThai,
         string? loaiBai = null)
         => repository.TimBai(nguoi.Id, nguoi.BoMonId, nguoi.VaiTro, tuKhoa, monHocId, chuongId, mucDo, trangThai, loaiBai);

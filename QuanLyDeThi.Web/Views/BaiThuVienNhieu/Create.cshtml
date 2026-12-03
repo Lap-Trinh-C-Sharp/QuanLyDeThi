@@ -1,0 +1,273 @@
+@model QuanLyDeThi.Web.Models.BaiThuVienBatchCreateModel
+
+@{
+    var laTracNghiem = Model.LoaiBai == "TracNghiem";
+    ViewData["Title"] = laTracNghiem ? "Thêm nhiều bài trắc nghiệm" : "Thêm nhiều bài tự luận";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p class="text-muted">Chọn môn học và chương một lần, sau đó nhập nhiều bài. Mức độ và nội dung được thiết lập riêng cho từng bài.</p>
+
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Chọn loại bài">
+    <a asp-action="Create" asp-route-loaiBai="TuLuan"
+       aria-current="@(!laTracNghiem ? "page" : null)"
+       class="btn @(!laTracNghiem ? "btn-primary" : "btn-outline-primary")">Tự luận</a>
+    <a asp-action="Create" asp-route-loaiBai="TracNghiem"
+       aria-current="@(laTracNghiem ? "page" : null)"
+       class="btn @(laTracNghiem ? "btn-primary" : "btn-outline-primary")">Trắc nghiệm</a>
+</nav>
+
+@if (TempData["Loi"] is string thongBaoLoi)
+{
+    <div class="alert alert-danger" role="alert">@thongBaoLoi</div>
+}
+
+<form asp-controller="BaiThuVienNhieu" asp-action="Create" method="post" class="card p-4">
+    <input asp-for="LoaiBai" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+    @if (Model.MonHocs.Count == 0)
+    {
+        <div class="alert alert-warning" role="status">
+            Tài khoản của bạn chưa được phân công môn học nào. Hãy liên hệ Trưởng bộ môn để được giao môn trước khi soạn bài.
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="MonHocId" class="form-label">Môn học</label>
+            <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select"
+                    data-chuong-url="@Url.Action("Chuongs", "BaiThuVienNhieu")" required>
+                <option value="">-- Chọn môn học --</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ChuongId" class="form-label">Chương</label>
+            <select asp-for="ChuongId" asp-items="Model.Chuongs" class="form-select" required>
+                <option value="">-- Chọn chương --</option>
+            </select>
+            <p id="trang-thai-chuong" class="small text-muted mt-1 mb-0" role="status"></p>
+            <button id="tai-lai-chuong" type="button" class="btn btn-link px-0">Tải lại danh sách chương</button>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h4 mb-1">Danh sách bài</h2>
+            <span class="small text-muted">Đang có <strong id="so-bai">@Model.Items.Count</strong>/50 bài</span>
+        </div>
+        <button id="them-bai" type="button" class="btn btn-outline-primary">+ Thêm bài</button>
+    </div>
+
+    <div id="danh-sach-bai">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var item = Model.Items[i];
+            <section class="card p-3 mb-3" data-bai>
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <h3 class="h5 mb-0">Bài <span data-so-thu-tu>@(i + 1)</span></h3>
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-xoa-bai>Xóa bài này</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="muc-do-@i" class="form-label">Mức độ</label>
+                        <select name="Items[@i].MucDo" id="muc-do-@i" class="form-select" required>
+                            <option value="">-- Chọn mức độ --</option>
+                            <option value="1" selected="@(item.MucDo == 1 ? "selected" : null)">Mức 1</option>
+                            <option value="2" selected="@(item.MucDo == 2 ? "selected" : null)">Mức 2</option>
+                            <option value="3" selected="@(item.MucDo == 3 ? "selected" : null)">Mức 3</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label for="noi-dung-@i" class="form-label">Nội dung bài</label>
+                        <textarea name="Items[@i].NoiDung" id="noi-dung-@i" class="form-control" rows="4">@item.NoiDung</textarea>
+                    </div>
+                    @if (laTracNghiem)
+                    {
+                        <div class="col-md-6">
+                            <label for="phuong-an-a-@i" class="form-label">Phương án A</label>
+                            <textarea name="Items[@i].PhuongAnA" id="phuong-an-a-@i" class="form-control" rows="3">@item.PhuongAnA</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phuong-an-b-@i" class="form-label">Phương án B</label>
+                            <textarea name="Items[@i].PhuongAnB" id="phuong-an-b-@i" class="form-control" rows="3">@item.PhuongAnB</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phuong-an-c-@i" class="form-label">Phương án C</label>
+                            <textarea name="Items[@i].PhuongAnC" id="phuong-an-c-@i" class="form-control" rows="3">@item.PhuongAnC</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phuong-an-d-@i" class="form-label">Phương án D</label>
+                            <textarea name="Items[@i].PhuongAnD" id="phuong-an-d-@i" class="form-control" rows="3">@item.PhuongAnD</textarea>
+                        </div>
+                        <fieldset class="col-12">
+                            <legend class="form-label h6">Đáp án đúng</legend>
+                            @foreach (var kyHieu in new[] { "A", "B", "C", "D" })
+                            {
+                                var radioId = "dap-an-" + i + "-" + kyHieu;
+                                <div class="form-check form-check-inline">
+                                    <input name="Items[@i].DapAn" id="@radioId" type="radio" value="@kyHieu"
+                                           checked="@(item.DapAn == kyHieu ? "checked" : null)" class="form-check-input" />
+                                    <label for="@radioId" class="form-check-label">@kyHieu</label>
+                                </div>
+                            }
+                        </fieldset>
+                    }
+                    else
+                    {
+                        <div class="col-12">
+                            <label for="dap-an-@i" class="form-label">Đáp án</label>
+                            <textarea name="Items[@i].DapAn" id="dap-an-@i" class="form-control" rows="3">@item.DapAn</textarea>
+                        </div>
+                    }
+                    <div class="col-12">
+                        <label for="huong-dan-cham-@i" class="form-label">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</label>
+                        <textarea name="Items[@i].HuongDanCham" id="huong-dan-cham-@i" class="form-control" rows="3">@item.HuongDanCham</textarea>
+                    </div>
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        <button type="submit" name="guiDuyet" value="false" class="btn btn-outline-primary">Lưu tất cả thành nháp</button>
+        <button type="submit" name="guiDuyet" value="true" class="btn btn-primary">Gửi tất cả để duyệt</button>
+        <a asp-controller="BaiThuVien" asp-action="Index" asp-route-loaiBai="@Model.LoaiBai" class="btn btn-outline-secondary">Quay lại thư viện bài</a>
+    </div>
+</form>
+
+<template id="mau-bai">
+    <section class="card p-3 mb-3" data-bai>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h5 mb-0">Bài <span data-so-thu-tu></span></h3>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-xoa-bai>Xóa bài này</button>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="muc-do-__index__" class="form-label">Mức độ</label>
+                <select name="Items[__index__].MucDo" id="muc-do-__index__" class="form-select" required>
+                    <option value="">-- Chọn mức độ --</option>
+                    <option value="1">Mức 1</option>
+                    <option value="2">Mức 2</option>
+                    <option value="3">Mức 3</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label for="noi-dung-__index__" class="form-label">Nội dung bài</label>
+                <textarea name="Items[__index__].NoiDung" id="noi-dung-__index__" class="form-control" rows="4"></textarea>
+            </div>
+            @if (laTracNghiem)
+            {
+                <div class="col-md-6"><label for="phuong-an-a-__index__" class="form-label">Phương án A</label><textarea name="Items[__index__].PhuongAnA" id="phuong-an-a-__index__" class="form-control" rows="3"></textarea></div>
+                <div class="col-md-6"><label for="phuong-an-b-__index__" class="form-label">Phương án B</label><textarea name="Items[__index__].PhuongAnB" id="phuong-an-b-__index__" class="form-control" rows="3"></textarea></div>
+                <div class="col-md-6"><label for="phuong-an-c-__index__" class="form-label">Phương án C</label><textarea name="Items[__index__].PhuongAnC" id="phuong-an-c-__index__" class="form-control" rows="3"></textarea></div>
+                <div class="col-md-6"><label for="phuong-an-d-__index__" class="form-label">Phương án D</label><textarea name="Items[__index__].PhuongAnD" id="phuong-an-d-__index__" class="form-control" rows="3"></textarea></div>
+                <fieldset class="col-12">
+                    <legend class="form-label h6">Đáp án đúng</legend>
+                    @foreach (var kyHieu in new[] { "A", "B", "C", "D" })
+                    {
+                        var radioId = "dap-an-__index__-" + kyHieu;
+                        <div class="form-check form-check-inline"><input name="Items[__index__].DapAn" id="@radioId" type="radio" value="@kyHieu" class="form-check-input" /><label for="@radioId" class="form-check-label">@kyHieu</label></div>
+                    }
+                </fieldset>
+            }
+            else
+            {
+                <div class="col-12"><label for="dap-an-__index__" class="form-label">Đáp án</label><textarea name="Items[__index__].DapAn" id="dap-an-__index__" class="form-control" rows="3"></textarea></div>
+            }
+            <div class="col-12"><label for="huong-dan-cham-__index__" class="form-label">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</label><textarea name="Items[__index__].HuongDanCham" id="huong-dan-cham-__index__" class="form-control" rows="3"></textarea></div>
+        </div>
+    </section>
+</template>
+
+@section Scripts {
+    <script>
+        (() => {
+            const monHoc = document.getElementById('MonHocId');
+            const chuong = document.getElementById('ChuongId');
+            const trangThai = document.getElementById('trang-thai-chuong');
+            const taiLai = document.getElementById('tai-lai-chuong');
+            const danhSach = document.getElementById('danh-sach-bai');
+            const mauBai = document.getElementById('mau-bai');
+            const nutThem = document.getElementById('them-bai');
+            const soBai = document.getElementById('so-bai');
+            let yeuCauHienTai;
+
+            function capNhatThuTu() {
+                const cacBai = Array.from(danhSach.querySelectorAll('[data-bai]'));
+                cacBai.forEach((bai, index) => {
+                    bai.querySelector('[data-so-thu-tu]').textContent = String(index + 1);
+                    bai.querySelectorAll('[name]').forEach(input => {
+                        input.name = input.name.replace(/Items\[[^\]]+\]/, 'Items[' + index + ']');
+                    });
+                    bai.querySelectorAll('[id], label[for]').forEach(element => {
+                        if (element.id) element.id = element.id.replace(/(?:__index__|\d+)(?=-|$)/, String(index));
+                        if (element.htmlFor) element.htmlFor = element.htmlFor.replace(/(?:__index__|\d+)(?=-|$)/, String(index));
+                    });
+                });
+                soBai.textContent = String(cacBai.length);
+                nutThem.disabled = cacBai.length >= 50;
+            }
+
+            function themBai() {
+                if (danhSach.querySelectorAll('[data-bai]').length >= 50) return;
+                const fragment = mauBai.content.cloneNode(true);
+                danhSach.appendChild(fragment);
+                capNhatThuTu();
+                danhSach.querySelector('[data-bai]:last-child textarea')?.focus();
+            }
+
+            danhSach.addEventListener('click', event => {
+                const nutXoa = event.target.closest('[data-xoa-bai]');
+                if (!nutXoa) return;
+                const cacBai = danhSach.querySelectorAll('[data-bai]');
+                if (cacBai.length <= 1) {
+                    cacBai[0].querySelectorAll('textarea').forEach(field => field.value = '');
+                    cacBai[0].querySelectorAll('select').forEach(field => field.value = '');
+                    cacBai[0].querySelectorAll('input[type=radio]').forEach(field => field.checked = false);
+                    return;
+                }
+                nutXoa.closest('[data-bai]').remove();
+                capNhatThuTu();
+            });
+            nutThem.addEventListener('click', themBai);
+            capNhatThuTu();
+
+            async function taiChuong(giuLuaChon) {
+                const chuongDangChon = giuLuaChon ? chuong.value : '';
+                yeuCauHienTai?.abort();
+                const yeuCau = new AbortController();
+                yeuCauHienTai = yeuCau;
+                chuong.replaceChildren(new Option('-- Chọn chương --', ''));
+                trangThai.textContent = '';
+
+                if (!monHoc.value) {
+                    chuong.disabled = false;
+                    return;
+                }
+                chuong.disabled = true;
+                trangThai.textContent = 'Đang tải danh sách chương…';
+                try {
+                    const url = new URL(monHoc.dataset.chuongUrl, window.location.origin);
+                    url.searchParams.set('monHocId', monHoc.value);
+                    const phanHoi = await fetch(url, { signal: yeuCau.signal });
+                    if (!phanHoi.ok) throw new Error('Không tải được chương');
+                    const cacChuong = await phanHoi.json();
+                    if (yeuCau.signal.aborted) return;
+                    cacChuong.forEach(item => chuong.add(new Option(item.ten, item.id)));
+                    if (Array.from(chuong.options).some(option => option.value === chuongDangChon))
+                        chuong.value = chuongDangChon;
+                    trangThai.textContent = cacChuong.length ? '' : 'Môn này chưa có chương. Nhờ Trưởng bộ môn bổ sung trong Quản lý chương.';
+                } catch (loi) {
+                    if (yeuCau.signal.aborted) return;
+                    trangThai.textContent = 'Tải chương chưa thành công. Bấm Tải lại danh sách chương để thử lại.';
+                } finally {
+                    if (!yeuCau.signal.aborted) chuong.disabled = false;
+                }
+            }
+
+            monHoc.addEventListener('change', () => taiChuong(false));
+            taiLai.addEventListener('click', () => taiChuong(true));
+            if (monHoc.value && chuong.options.length <= 1) taiChuong(true);
+        })();
+    </script>
+}

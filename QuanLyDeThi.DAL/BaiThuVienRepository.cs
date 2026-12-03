@@ -1,11 +1,105 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace QuanLyDeThi.DAL;
 
+public sealed record BaiThuVienInput(
+    int MucDo,
+    string? NoiDung,
+    string? DapAn,
+    string? HuongDanCham,
+    PhuongAnTracNghiem? PhuongAn);
+
 public class BaiThuVienRepository(string connectionString)
 {
+    public bool LuuNhieuBai(int nguoiTaoId, int? boMonId, int monHocId, int chuongId,
+        string loaiBai, IReadOnlyList<BaiThuVienInput> danhSach, bool guiDuyet)
+    {
+        if (danhSach is null || danhSach.Count == 0)
+            return false;
+
+        const string sql = """
+            SET NOCOUNT ON;
+            SET XACT_ABORT ON;
+            DECLARE @DaLuu TABLE (BaiId int NOT NULL, LuotGui int NOT NULL);
+
+            INSERT INTO dbo.BaiTrongThuVien
+                (MonHocId, ChuongId, NguoiTaoId, MucDo, NoiDung, DapAn, HuongDanCham,
+                 TrangThai, LuotGui, LoaiBai, PhuongAnA, PhuongAnB, PhuongAnC, PhuongAnD)
+            OUTPUT inserted.BaiId, inserted.LuotGui INTO @DaLuu (BaiId, LuotGui)
+            SELECT m.MonHocId, c.ChuongId, @NguoiTaoId, @MucDo, @NoiDung, @DapAn, @HuongDanCham,
+                   CASE WHEN @GuiDuyet = 1 THEN N'ChoDuyet' ELSE N'Nhap' END,
+                   CONVERT(int, @GuiDuyet), @LoaiBai, @PhuongAnA, @PhuongAnB, @PhuongAnC, @PhuongAnD
+            FROM dbo.MonHoc AS m
+            JOIN dbo.Chuong AS c ON c.MonHocId = m.MonHocId AND c.ChuongId = @ChuongId
+            WHERE m.MonHocId = @MonHocId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
+              AND EXISTS (
+                  SELECT 1
+                  FROM dbo.PhanCongMonHoc AS p
+                  JOIN dbo.TaiKhoan AS tk ON tk.TaiKhoanId = p.NguoiDungId
+                  WHERE p.NguoiDungId = @NguoiTaoId
+                    AND p.MonHocId = m.MonHocId
+                    AND p.VaiTroMonHoc = N'GiaoVien'
+                    AND tk.VaiTro = N'GiaoVien'
+                    AND p.DangHoatDong = 1
+                    AND tk.BiKhoa = 0
+              );
+
+            INSERT INTO dbo.HistoryLog
+                (LoaiDoiTuong, DoiTuongId, HanhDong, NguoiThucHienId, LuotGui, BoMonId, NguoiSoHuuId)
+            SELECT N'BaiThuVien', daLuu.BaiId,
+                   CASE WHEN @GuiDuyet = 1 THEN N'GuiDuyetBai' ELSE N'ThemBai' END,
+                   @NguoiTaoId, daLuu.LuotGui, m.BoMonId, @NguoiTaoId
+            FROM @DaLuu AS daLuu
+            JOIN dbo.BaiTrongThuVien AS b ON b.BaiId = daLuu.BaiId
+            JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId;
+
+            SELECT COUNT(*) FROM @DaLuu;
+            """;
+
+        using var connection = new SqlConnection(connectionString);
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
+
+        try
+        {
+            foreach (var bai in danhSach)
+            {
+                using var command = new SqlCommand(sql, connection, transaction);
+                command.Parameters.Add(SoNguyen("@NguoiTaoId", nguoiTaoId));
+                command.Parameters.Add(SoNguyen("@BoMonId", boMonId));
+                command.Parameters.Add(SoNguyen("@MonHocId", monHocId));
+                command.Parameters.Add(SoNguyen("@ChuongId", chuongId));
+                command.Parameters.Add(new SqlParameter("@MucDo", SqlDbType.TinyInt) { Value = bai.MucDo });
+                command.Parameters.Add("@GuiDuyet", SqlDbType.Bit).Value = guiDuyet;
+                command.Parameters.Add(VanBan("@NoiDung", -1, bai.NoiDung));
+                command.Parameters.Add(VanBan("@DapAn", -1, bai.DapAn));
+                command.Parameters.Add(VanBan("@HuongDanCham", -1, bai.HuongDanCham));
+                command.Parameters.Add(VanBan("@LoaiBai", 12, loaiBai));
+                command.Parameters.Add(VanBan("@PhuongAnA", -1, bai.PhuongAn?.A));
+                command.Parameters.Add(VanBan("@PhuongAnB", -1, bai.PhuongAn?.B));
+                command.Parameters.Add(VanBan("@PhuongAnC", -1, bai.PhuongAn?.C));
+                command.Parameters.Add(VanBan("@PhuongAnD", -1, bai.PhuongAn?.D));
+
+                if (command.ExecuteScalar() is not int soDong || soDong != 1)
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+            }
+
+            transaction.Commit();
+            return true;
+        }
+        catch
+        {
+            if (transaction.Connection is not null)
+                transaction.Rollback();
+            throw;
+        }
+    }
     public DataTable LayChuong(int monHocId, int? boMonId, int nguoiId, string vaiTroMonHoc)
     {
         const string sql = """
@@ -13,9 +107,14 @@ public class BaiThuVienRepository(string connectionString)
             FROM dbo.Chuong AS c
             JOIN dbo.MonHoc AS m ON m.MonHocId = c.MonHocId
             WHERE c.MonHocId = @MonHocId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
-              AND (@VaiTroMonHoc NOT IN (N'GiaoVien', N'TruongBoMon') OR EXISTS (
-                  SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
-                    AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=@VaiTroMonHoc AND p.DangHoatDong=1))
+              AND (@VaiTroMonHoc IN (N'KhaoThi', N'QuanTriVien') OR (
+                  @VaiTroMonHoc IN (N'GiaoVien', N'TruongBoMon') AND EXISTS (
+                  SELECT 1
+                  FROM dbo.PhanCongMonHoc AS p
+                  JOIN dbo.TaiKhoan AS tk ON tk.TaiKhoanId = p.NguoiDungId
+                  WHERE p.NguoiDungId = @NguoiId AND p.MonHocId = m.MonHocId
+                    AND p.VaiTroMonHoc = @VaiTroMonHoc AND p.DangHoatDong = 1
+                    AND tk.VaiTro = @VaiTroMonHoc AND tk.BiKhoa = 0)))
             ORDER BY c.SoChuong;
             """;
 
@@ -23,6 +122,18 @@ public class BaiThuVienRepository(string connectionString)
             SoNguyen("@NguoiId", nguoiId), VanBan("@VaiTroMonHoc", 20, vaiTroMonHoc));
     }
 
+    public DataTable LayChuong(int monHocId, int boMonId)
+    {
+        const string sql = """
+            SELECT c.ChuongId, c.SoChuong, c.TenChuong
+            FROM dbo.Chuong AS c
+            JOIN dbo.MonHoc AS m ON m.MonHocId = c.MonHocId
+            WHERE c.MonHocId = @MonHocId AND m.BoMonId = @BoMonId
+            ORDER BY c.SoChuong;
+            """;
+
+        return Doc(sql, SoNguyen("@MonHocId", monHocId), SoNguyen("@BoMonId", boMonId));
+    }
     public DataTable LayDanhSach(int nguoiTaoId, int? boMonId, string? loaiBai = null)
     {
         const string sql = """
@@ -173,7 +284,7 @@ public class BaiThuVienRepository(string connectionString)
               AND b.NguoiTaoId <> @NguoiDuyetId
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiDuyetId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1)
-            ORDER BY b.BaiId DESC;
+            ORDER BY b.BaiId ASC;
             """;
 
         return Doc(sql, SoNguyen("@BoMonId", boMonId), SoNguyen("@NguoiDuyetId", nguoiDuyetId),

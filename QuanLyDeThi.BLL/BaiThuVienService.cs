@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using System.Collections.Generic;
+using System.Data;
 using QuanLyDeThi.DAL;
 
 namespace QuanLyDeThi.BLL;
@@ -15,8 +16,14 @@ public class BaiThuVienService(
     public DataTable LayMonHoc()
         => monHocRepository.LayDanhSach();
 
+    public DataTable LayMonHoc(int boMonId)
+        => monHocRepository.LayDanhSach(boMonId: boMonId);
+
     public DataTable LayChuong(int monHocId, int? boMonId, int nguoiId, string vaiTro = "GiaoVien")
         => repository.LayChuong(monHocId, boMonId, nguoiId, vaiTro);
+
+    public DataTable LayChuong(int monHocId, int boMonId)
+        => repository.LayChuong(monHocId, boMonId);
 
     public DataRow? TimBaiDeSua(int baiId, int nguoiTaoId, int? boMonId)
         => repository.TimBaiDeSua(baiId, nguoiTaoId, boMonId);
@@ -66,6 +73,58 @@ public class BaiThuVienService(
             noiDung, dapAn, huongDanCham, guiDuyet, loaiBai, phuongAn);
 
         return daLuu ? null : "Không lưu được. Hãy kiểm tra môn học, chương và trạng thái của bài.";
+    }
+
+    public string? LuuNhieuBai(int nguoiTaoId, int? boMonId, int? monHocId, int? chuongId,
+        string loaiBai, IReadOnlyCollection<BaiThuVienInput> danhSach, bool guiDuyet)
+    {
+        if (!HinhThucBai.HopLe(loaiBai))
+            return "Hãy chọn Tự luận hoặc Trắc nghiệm.";
+        if (monHocId is null or <= 0)
+            return "Bạn cần chọn môn học.";
+        if (chuongId is null or <= 0)
+            return "Bạn cần chọn chương thuộc môn học.";
+        if (danhSach is null || danhSach.Count is < 1 or > 50)
+            return "Mỗi lần nhập cần có từ 1 đến 50 bài.";
+
+        var daChuanHoa = new List<BaiThuVienInput>(danhSach.Count);
+        var viTri = 0;
+        foreach (var bai in danhSach)
+        {
+            viTri++;
+            if (bai is null)
+                return "Bài thứ " + viTri + ": dữ liệu bài bị thiếu.";
+            if (bai.MucDo is < 1 or > 3)
+                return "Bài thứ " + viTri + ": hãy chọn mức độ từ 1 đến 3.";
+
+            var dapAn = bai.DapAn?.Trim();
+            PhuongAnTracNghiem? phuongAn = bai.PhuongAn;
+            if (loaiBai == HinhThucBai.TracNghiem)
+            {
+                dapAn = string.IsNullOrWhiteSpace(dapAn) ? null : dapAn.ToUpperInvariant();
+                if (dapAn is not null and not ("A" or "B" or "C" or "D"))
+                    return "Bài thứ " + viTri + ": đáp án trắc nghiệm phải là A, B, C hoặc D.";
+                if (guiDuyet && (phuongAn is null || string.IsNullOrWhiteSpace(phuongAn.A)
+                    || string.IsNullOrWhiteSpace(phuongAn.B) || string.IsNullOrWhiteSpace(phuongAn.C)
+                    || string.IsNullOrWhiteSpace(phuongAn.D) || dapAn is null))
+                    return "Bài thứ " + viTri + ": nhập đủ bốn phương án và chọn đáp án đúng trước khi gửi duyệt.";
+            }
+            else
+            {
+                phuongAn = null;
+            }
+
+            if (guiDuyet && (string.IsNullOrWhiteSpace(bai.NoiDung)
+                || string.IsNullOrWhiteSpace(dapAn) || string.IsNullOrWhiteSpace(bai.HuongDanCham)))
+                return "Bài thứ " + viTri + ": điền đủ nội dung, đáp án và hướng dẫn chấm trước khi gửi duyệt.";
+
+            daChuanHoa.Add(bai with { DapAn = dapAn, PhuongAn = phuongAn });
+        }
+
+        return repository.LuuNhieuBai(nguoiTaoId, boMonId, monHocId.Value, chuongId.Value,
+            loaiBai, daChuanHoa, guiDuyet)
+            ? null
+            : "Không lưu được đợt bài. Hãy kiểm tra môn học và chương thuộc phạm vi được phân công.";
     }
 
     public DataTable LayChoDuyet(int? boMonId, int nguoiDuyetId, int? gioiHan = null)

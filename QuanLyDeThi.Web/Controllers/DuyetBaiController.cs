@@ -50,15 +50,7 @@ public class DuyetBaiController(BaiThuVienService service) : Controller
             return Forbid();
 
         var bai = service.TimBaiChoDuyet(id, nguoiDuyet.BoMonId, nguoiDuyet.Id);
-
-        if (bai is null)
-        {
-            TempData["ThanhCong"] =
-                "Bài không còn trong danh sách chờ duyệt. Có thể bài đã được xử lý trước đó.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        return HienThiChiTiet(bai);
+        return bai is null ? NotFound() : HienThiChiTiet(bai);
     }
 
     [HttpPost]
@@ -74,9 +66,16 @@ public class DuyetBaiController(BaiThuVienService service) : Controller
             var loi = service.XuLyDuyet(id, luotGui, nguoiDuyet.BoMonId, nguoiDuyet.Id, duyet, lyDo);
             if (loi is null)
             {
-                TempData["ThanhCong"] = duyet
-                    ? "Đã duyệt bài. Bài đã chuyển sang Sẵn sàng."
-                    : "Đã gửi yêu cầu sửa cho Giáo viên.";
+                var cacBaiConLai = service.LayChoDuyet(nguoiDuyet.BoMonId, nguoiDuyet.Id);
+                var moTa = duyet ? "Đã duyệt bài." : "Đã gửi yêu cầu sửa bài.";
+                if (cacBaiConLai.Rows.Count > 0)
+                {
+                    var baiTiepTheoId = Convert.ToInt32(cacBaiConLai.Rows[0]["BaiId"]);
+                    TempData["ThanhCong"] = moTa + " Đang mở bài chờ duyệt tiếp theo.";
+                    return RedirectToAction(nameof(ChiTiet), new { id = baiTiepTheoId });
+                }
+
+                TempData["ThanhCong"] = moTa + " Hiện không còn bài chờ duyệt.";
                 return RedirectToAction(nameof(Index));
             }
             ModelState.AddModelError("", loi);
@@ -104,6 +103,8 @@ public class DuyetBaiController(BaiThuVienService service) : Controller
         if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) || id <= 0)
             return null;
 
-        return (id, null);
+        int? boMonId = int.TryParse(User.FindFirst("BoMonId")?.Value, out var parsedBoMonId)
+            && parsedBoMonId > 0 ? parsedBoMonId : null;
+        return (id, boMonId);
     }
 }
