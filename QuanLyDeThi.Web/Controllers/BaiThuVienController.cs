@@ -150,19 +150,16 @@ public class BaiThuVienController(BaiThuVienService service, PhanCongMonHocServi
     private static string ChuanHoaLoaiBai(string? loaiBai)
         => HinhThucBai.HopLe(loaiBai) ? loaiBai! : HinhThucBai.TuLuan;
 
-    private (int NguoiTaoId, int BoMonId)? LayThongTinGiaoVien()
+    private (int NguoiTaoId, int? BoMonId)? LayThongTinGiaoVien()
     {
         if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var nguoiTaoId)
             || nguoiTaoId <= 0)
             return null;
 
-        if (!int.TryParse(User.FindFirst("BoMonId")?.Value, out var boMonId) || boMonId <= 0)
-            return null;
-
-        return (nguoiTaoId, boMonId);
+        return (nguoiTaoId, null);
     }
 
-    private IActionResult HienThiForm(BaiThuVienCreateModel model, int nguoiTaoId, int boMonId)
+    private IActionResult HienThiForm(BaiThuVienCreateModel model, int nguoiTaoId, int? boMonId)
     {
         model.MonHocs.Clear();
         foreach (DataRow row in phanCong.LayMonDuocGiao(nguoiTaoId, "GiaoVien").Rows)

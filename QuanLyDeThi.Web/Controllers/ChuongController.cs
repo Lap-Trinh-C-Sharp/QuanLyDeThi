@@ -129,8 +129,6 @@ public class ChuongController(ChuongService service, PhanCongMonHocService phanC
         boMonId = null;
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out actorId) || actorId <= 0) return false;
         if (role == "QuanTriVien") return true;
-        if (role != "TruongBoMon" || !int.TryParse(User.FindFirst("BoMonId")?.Value, out var id) || id <= 0) return false;
-        boMonId = id;
-        return true;
+        return role == "TruongBoMon";
     }
 }

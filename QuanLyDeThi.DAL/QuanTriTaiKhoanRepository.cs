@@ -84,8 +84,8 @@ public class QuanTriTaiKhoanRepository(string connectionString)
                 SELECT N'Không thể cấp vai trò Quản trị viên tại đây.';
                 RETURN;
             END;
-            IF (@VaiTro <> N'KhaoThi' AND @BoMonId IS NULL)
-                OR (@BoMonId IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.BoMon WHERE BoMonId = @BoMonId))
+            IF @BoMonId IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM dbo.BoMon WHERE BoMonId = @BoMonId)
             BEGIN
                 SELECT N'Ngành không còn tồn tại.';
                 RETURN;
@@ -167,8 +167,8 @@ public class QuanTriTaiKhoanRepository(string connectionString)
             INSERT INTO dbo.HistoryLog (LoaiDoiTuong, DoiTuongId, HanhDong, NguoiThucHienId, GhiChu)
             VALUES (N'TaiKhoan', @Id, CASE WHEN @TenCu IS NULL THEN N'ThemTaiKhoan' ELSE N'SuaTaiKhoan' END,
                     @NguoiThucHienId, CONCAT(@Ten, N' / ', @VaiTro, N' / ',
-                        CASE WHEN @BoMonId IS NULL THEN N'Toàn hệ thống'
-                             ELSE CONCAT(N'Ngành ', @BoMonId) END));
+                        CASE WHEN @BoMonId IS NULL THEN N'Không gắn Ngành vào tài khoản'
+                             ELSE CONCAT(N'Giá trị Ngành cũ ', @BoMonId) END));
             SELECT CAST(NULL AS nvarchar(500));
             """;
         return ThucHien(sql, SoNguyen("@Id", id), VanBan("@Ten", 50, ten),
@@ -280,7 +280,7 @@ public class QuanTriTaiKhoanRepository(string connectionString)
         }
         catch (SqlException ex) when (ex.Number is 2601 or 2627 or 547)
         {
-            return "Tên đăng nhập hoặc dữ liệu bộ môn đã thay đổi. Hãy kiểm tra lại.";
+            return "Tên đăng nhập hoặc dữ liệu đã thay đổi. Hãy kiểm tra lại.";
         }
     }
 

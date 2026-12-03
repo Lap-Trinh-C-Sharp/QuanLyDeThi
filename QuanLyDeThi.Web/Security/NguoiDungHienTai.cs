@@ -20,9 +20,7 @@ public static class NguoiDungHienTai
         if (!int.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) || id <= 0
             || vaiTro is not ("GiaoVien" or "TruongBoMon" or "KhaoThi" or "QuanTriVien"))
             return null;
-        int? boMonId = int.TryParse(user.FindFirst("BoMonId")?.Value, out var ma) && ma > 0 ? ma : null;
-        if (boMonId is null && vaiTro is ("GiaoVien" or "TruongBoMon"))
-            return null;
-        return new NguoiDungTheoDoi(id, boMonId, vaiTro);
+        // Ignore the legacy claim: account scope is now determined by active course assignments.
+        return new NguoiDungTheoDoi(id, null, vaiTro);
     }
 }

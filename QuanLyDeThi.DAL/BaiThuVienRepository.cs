@@ -6,13 +6,13 @@ namespace QuanLyDeThi.DAL;
 
 public class BaiThuVienRepository(string connectionString)
 {
-    public DataTable LayChuong(int monHocId, int boMonId, int nguoiId, string vaiTroMonHoc)
+    public DataTable LayChuong(int monHocId, int? boMonId, int nguoiId, string vaiTroMonHoc)
     {
         const string sql = """
             SELECT c.ChuongId, c.SoChuong, c.TenChuong
             FROM dbo.Chuong AS c
             JOIN dbo.MonHoc AS m ON m.MonHocId = c.MonHocId
-            WHERE c.MonHocId = @MonHocId AND m.BoMonId = @BoMonId
+            WHERE c.MonHocId = @MonHocId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND (@VaiTroMonHoc NOT IN (N'GiaoVien', N'TruongBoMon') OR EXISTS (
                   SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
                     AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=@VaiTroMonHoc AND p.DangHoatDong=1))
@@ -23,7 +23,7 @@ public class BaiThuVienRepository(string connectionString)
             SoNguyen("@NguoiId", nguoiId), VanBan("@VaiTroMonHoc", 20, vaiTroMonHoc));
     }
 
-    public DataTable LayDanhSach(int nguoiTaoId, int boMonId, string? loaiBai = null)
+    public DataTable LayDanhSach(int nguoiTaoId, int? boMonId, string? loaiBai = null)
     {
         const string sql = """
             SELECT b.BaiId, b.MonHocId, m.MaMon, m.TenMon, b.MucDo, b.TrangThai,
@@ -42,7 +42,7 @@ public class BaiThuVienRepository(string connectionString)
                 WHERE d.BaiId = b.BaiId
                 ORDER BY d.DeNghiId DESC
             ) AS dn
-            WHERE b.NguoiTaoId = @NguoiTaoId AND m.BoMonId = @BoMonId
+            WHERE b.NguoiTaoId = @NguoiTaoId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1)
               AND (@LoaiBai IS NULL OR b.LoaiBai = @LoaiBai)
@@ -53,7 +53,7 @@ public class BaiThuVienRepository(string connectionString)
             VanBan("@LoaiBai", 12, loaiBai));
     }
 
-    public DataRow? TimBaiDeSua(int baiId, int nguoiTaoId, int boMonId)
+    public DataRow? TimBaiDeSua(int baiId, int nguoiTaoId, int? boMonId)
     {
         const string sql = """
             SELECT b.MonHocId, b.ChuongId, b.MucDo, b.NoiDung, b.DapAn, b.HuongDanCham,
@@ -61,7 +61,7 @@ public class BaiThuVienRepository(string connectionString)
             FROM dbo.BaiTrongThuVien AS b
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
             WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId
-              AND m.BoMonId = @BoMonId AND b.TrangThai IN (N'Nhap', N'YeuCauSua')
+              AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId) AND b.TrangThai IN (N'Nhap', N'YeuCauSua')
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1);
             """;
@@ -72,7 +72,7 @@ public class BaiThuVienRepository(string connectionString)
         return bang.Rows.Count == 1 ? bang.Rows[0] : null;
     }
 
-    public bool LuuBai(int? baiId, int nguoiTaoId, int boMonId, int monHocId,
+    public bool LuuBai(int? baiId, int nguoiTaoId, int? boMonId, int monHocId,
         int chuongId, byte mucDo, string? noiDung, string? dapAn, string? huongDanCham, bool guiDuyet,
         string loaiBai = HinhThucBai.TuLuan, PhuongAnTracNghiem? phuongAn = null)
     {
@@ -92,7 +92,7 @@ public class BaiThuVienRepository(string connectionString)
                    CONVERT(int, @GuiDuyet), @LoaiBai, @PhuongAnA, @PhuongAnB, @PhuongAnC, @PhuongAnD
             FROM dbo.MonHoc AS m
             JOIN dbo.Chuong AS c ON c.MonHocId = m.MonHocId AND c.ChuongId = @ChuongId
-            WHERE m.MonHocId = @MonHocId AND m.BoMonId = @BoMonId
+            WHERE m.MonHocId = @MonHocId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1);
             """;
@@ -113,7 +113,7 @@ public class BaiThuVienRepository(string connectionString)
             JOIN dbo.Chuong AS c ON c.MonHocId = monMoi.MonHocId AND c.ChuongId = @ChuongId
             WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId
               AND b.TrangThai IN (N'Nhap', N'YeuCauSua') AND b.LoaiBai = @LoaiBai
-              AND monCu.BoMonId = @BoMonId AND monMoi.BoMonId = @BoMonId
+              AND (@BoMonId IS NULL OR (monCu.BoMonId = @BoMonId AND monMoi.BoMonId = @BoMonId))
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=monCu.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1)
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
@@ -159,7 +159,7 @@ public class BaiThuVienRepository(string connectionString)
         return HoanTatLuu(command, transaction);
     }
 
-    public DataTable LayChoDuyet(int boMonId, int nguoiDuyetId, int? gioiHan = null)
+    public DataTable LayChoDuyet(int? boMonId, int nguoiDuyetId, int? gioiHan = null)
     {
         const string sql = """
             SELECT TOP (@GioiHan) b.BaiId, m.MaMon, m.TenMon, b.MucDo, b.LuotGui, b.LoaiBai,
@@ -169,7 +169,7 @@ public class BaiThuVienRepository(string connectionString)
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
             LEFT JOIN dbo.Chuong AS c ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
             JOIN dbo.TaiKhoan AS tk ON tk.TaiKhoanId = b.NguoiTaoId
-            WHERE m.BoMonId = @BoMonId AND b.TrangThai = N'ChoDuyet'
+            WHERE (@BoMonId IS NULL OR m.BoMonId = @BoMonId) AND b.TrangThai = N'ChoDuyet'
               AND b.NguoiTaoId <> @NguoiDuyetId
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiDuyetId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1)
@@ -180,7 +180,7 @@ public class BaiThuVienRepository(string connectionString)
             SoNguyen("@GioiHan", gioiHan ?? int.MaxValue));
     }
 
-    public DataRow? TimBaiChoDuyet(int baiId, int boMonId, int nguoiDuyetId)
+    public DataRow? TimBaiChoDuyet(int baiId, int? boMonId, int nguoiDuyetId)
     {
         const string sql = """
             SELECT b.BaiId, b.MucDo, b.NoiDung, b.DapAn, b.HuongDanCham, b.LuotGui,
@@ -191,7 +191,7 @@ public class BaiThuVienRepository(string connectionString)
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
             LEFT JOIN dbo.Chuong AS c ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
             JOIN dbo.TaiKhoan AS tk ON tk.TaiKhoanId = b.NguoiTaoId
-            WHERE b.BaiId = @BaiId AND m.BoMonId = @BoMonId
+            WHERE b.BaiId = @BaiId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND b.TrangThai = N'ChoDuyet' AND b.NguoiTaoId <> @NguoiDuyetId
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiDuyetId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1);
@@ -203,7 +203,7 @@ public class BaiThuVienRepository(string connectionString)
         return bang.Rows.Count == 1 ? bang.Rows[0] : null;
     }
 
-    public bool XuLyDuyet(int baiId, int luotGui, int boMonId, int nguoiDuyetId,
+    public bool XuLyDuyet(int baiId, int luotGui, int? boMonId, int nguoiDuyetId,
         bool chapNhan, string? lyDo)
     {
         const string sql = """
@@ -221,7 +221,7 @@ public class BaiThuVienRepository(string connectionString)
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
             LEFT JOIN dbo.Chuong AS c ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
             WHERE b.BaiId = @BaiId AND b.LuotGui = @LuotGui AND b.TrangThai = N'ChoDuyet'
-              AND m.BoMonId = @BoMonId AND b.NguoiTaoId <> @NguoiDuyetId
+              AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId) AND b.NguoiTaoId <> @NguoiDuyetId
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiDuyetId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1)
               AND (@ChapNhan = 0 OR (
@@ -255,10 +255,10 @@ public class BaiThuVienRepository(string connectionString)
         return HoanTatLuu(command, transaction);
     }
 
-    private static SqlParameter SoNguyen(string ten, int giaTri)
-        => new(ten, SqlDbType.Int) { Value = giaTri };
+    private static SqlParameter SoNguyen(string ten, int? giaTri)
+        => new(ten, SqlDbType.Int) { Value = (object?)giaTri ?? DBNull.Value };
 
-    public string? Xoa(int baiId, int nguoiTaoId, int boMonId)
+    public string? Xoa(int baiId, int nguoiTaoId, int? boMonId)
     {
         const string sql = """
             SET NOCOUNT ON;
@@ -267,7 +267,7 @@ public class BaiThuVienRepository(string connectionString)
             SELECT @MaMon = m.MaMon, @TrangThai = b.TrangThai, @LuotGui = b.LuotGui
             FROM dbo.BaiTrongThuVien AS b WITH (UPDLOCK, HOLDLOCK)
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
-            WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId AND m.BoMonId = @BoMonId
+            WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1);
             IF @MaMon IS NULL
@@ -312,13 +312,13 @@ public class BaiThuVienRepository(string connectionString)
         }
     }
 
-    public DataRow? TimBaiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int boMonId)
+    public DataRow? TimBaiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int? boMonId)
     {
         const string sql = """
             SELECT b.BaiId, b.LoaiBai, m.MaMon, m.TenMon, LEFT(b.NoiDung, 240) AS TomTat
             FROM dbo.BaiTrongThuVien AS b
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
-            WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId AND m.BoMonId = @BoMonId
+            WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1)
               AND b.TrangThai = N'SanSang'
@@ -333,7 +333,7 @@ public class BaiThuVienRepository(string connectionString)
         return bang.Rows.Count == 1 ? bang.Rows[0] : null;
     }
 
-    public bool GuiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int boMonId, string lyDo)
+    public bool GuiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int? boMonId, string lyDo)
     {
         const string sql = """
             SET NOCOUNT ON;
@@ -343,7 +343,7 @@ public class BaiThuVienRepository(string connectionString)
             SELECT @LuotGui = b.LuotGui
             FROM dbo.BaiTrongThuVien AS b WITH (UPDLOCK, HOLDLOCK)
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
-            WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId AND m.BoMonId = @BoMonId
+            WHERE b.BaiId = @BaiId AND b.NguoiTaoId = @NguoiTaoId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiTaoId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1)
               AND b.TrangThai = N'SanSang';
@@ -371,7 +371,7 @@ public class BaiThuVienRepository(string connectionString)
             SoNguyen("@BoMonId", boMonId), VanBan("@LyDo", 500, lyDo));
     }
 
-    public DataTable LayDeNghiNgungSuDung(int boMonId, int nguoiDuyetId)
+    public DataTable LayDeNghiNgungSuDung(int? boMonId, int nguoiDuyetId)
     {
         const string sql = """
             SELECT d.DeNghiId, b.BaiId, m.MaMon, m.TenMon, c.SoChuong, c.TenChuong,
@@ -383,7 +383,7 @@ public class BaiThuVienRepository(string connectionString)
             JOIN dbo.TaiKhoan AS t ON t.TaiKhoanId = d.NguoiDeNghiId
             LEFT JOIN dbo.Chuong AS c ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
             WHERE d.ChapThuan IS NULL AND b.TrangThai = N'SanSang'
-              AND m.BoMonId = @BoMonId AND d.NguoiDeNghiId <> @NguoiDuyetId
+              AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId) AND d.NguoiDeNghiId <> @NguoiDuyetId
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiDuyetId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1)
             ORDER BY d.NgayGui, d.DeNghiId;
@@ -392,7 +392,7 @@ public class BaiThuVienRepository(string connectionString)
         return Doc(sql, SoNguyen("@BoMonId", boMonId), SoNguyen("@NguoiDuyetId", nguoiDuyetId));
     }
 
-    public bool XuLyDeNghiNgungSuDung(int deNghiId, int boMonId, int nguoiDuyetId, bool chapThuan, string? lyDo)
+    public bool XuLyDeNghiNgungSuDung(int deNghiId, int? boMonId, int nguoiDuyetId, bool chapThuan, string? lyDo)
     {
         const string sql = """
             SET NOCOUNT ON;
@@ -406,7 +406,7 @@ public class BaiThuVienRepository(string connectionString)
             FROM dbo.BaiTrongThuVien AS b WITH (UPDLOCK, HOLDLOCK)
             JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
             WHERE b.BaiId = @BaiId AND b.TrangThai = N'SanSang'
-              AND m.BoMonId = @BoMonId AND b.NguoiTaoId <> @NguoiDuyetId
+              AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId) AND b.NguoiTaoId <> @NguoiDuyetId
               AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiDuyetId
                   AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1);
 

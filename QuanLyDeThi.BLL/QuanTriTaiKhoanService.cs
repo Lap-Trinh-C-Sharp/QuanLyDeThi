@@ -6,10 +6,9 @@ using QuanLyDeThi.DAL;
 
 namespace QuanLyDeThi.BLL;
 
-public class QuanTriTaiKhoanService(QuanTriTaiKhoanRepository repository, MonHocRepository monHocRepository)
+public class QuanTriTaiKhoanService(QuanTriTaiKhoanRepository repository)
 {
     private readonly PasswordHasher<string> boBam = new();
-    public DataTable LayBoMon() => monHocRepository.LayBoMon();
     public DataTable LayDanhSach(string? tuKhoa, string? vaiTro, int? boMonId, bool? biKhoa)
         => repository.LayDanhSach(tuKhoa, vaiTro, boMonId, biKhoa);
     public DataRow? TimTheoId(int id) => repository.TimTheoId(id);
@@ -28,8 +27,7 @@ public class QuanTriTaiKhoanService(QuanTriTaiKhoanRepository repository, MonHoc
         if (ten.Length is 0 or > 50) return "Tên đăng nhập phải có từ 1 đến 50 ký tự.";
         if (vaiTro is not ("GiaoVien" or "TruongBoMon" or "KhaoThi"))
             return "Chỉ có thể cấp vai trò Giáo viên, Trưởng bộ môn hoặc Khảo thí tại đây.";
-        if (boMonId is <= 0 || (boMonId is null && vaiTro != "KhaoThi"))
-            return "Bạn cần chọn ngành hợp lệ.";
+        // Quyền môn học được quản lý riêng trong PhanCongMonHoc; tài khoản không gắn với Ngành.
         hoTen = string.IsNullOrWhiteSpace(hoTen) ? null : hoTen.Trim();
         email = string.IsNullOrWhiteSpace(email) ? null : email.Trim();
         if (hoTen is null && id is null) return "Bạn cần nhập họ và tên.";

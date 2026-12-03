@@ -137,7 +137,7 @@ public class TheoDoiRepository(string connectionString)
                 FROM dbo.BaiTrongThuVien AS b
                 JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
                 LEFT JOIN dbo.Chuong AS c ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
-                WHERE b.NguoiTaoId = @NguoiId AND m.BoMonId = @BoMonId
+                WHERE b.NguoiTaoId = @NguoiId AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
                   AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
                     AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1)
                   AND b.TrangThai IN (N'Nhap', N'YeuCauSua')
@@ -167,11 +167,11 @@ public class TheoDoiRepository(string connectionString)
               AND (
                 (@VaiTro = N'GiaoVien' AND h.LoaiDoiTuong = N'BaiThuVien'
                     AND COALESCE(h.NguoiSoHuuId, b.NguoiTaoId) = @NguoiId
-                    AND COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId
+                    AND (@BoMonId IS NULL OR COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId)
                     AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
                       AND p.MonHocId=mb.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1))
                 OR (@VaiTro = N'TruongBoMon' AND h.LoaiDoiTuong = N'BaiThuVien'
-                    AND COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId
+                    AND (@BoMonId IS NULL OR COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId)
                     AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
                       AND p.MonHocId=mb.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1))
                 OR (@VaiTro = N'KhaoThi' AND h.LoaiDoiTuong = N'DeThi'

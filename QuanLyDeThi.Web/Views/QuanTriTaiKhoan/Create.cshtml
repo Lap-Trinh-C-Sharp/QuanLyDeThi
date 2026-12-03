@@ -27,13 +27,7 @@
             <option value="KhaoThi">Khảo thí</option>
         </select>
     </div>
-    <div class="mb-3" data-khoi-bo-mon>
-        <label asp-for="BoMonId" class="form-label">Ngành<span data-bo-mon-tuy-chon hidden> (tùy chọn)</span></label>
-        <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select" aria-describedby="huong-dan-bo-mon">
-            <option value="">-- Chọn ngành --</option>
-        </select>
-        <div id="huong-dan-bo-mon" class="form-text">Giáo viên và Trưởng bộ môn cần chọn ngành. Môn phụ trách của Trưởng bộ môn sẽ được giao tại trang Quản lý môn học. Khảo thí có thể để trống.</div>
-    </div>
+    <p class="form-text">Quyền thao tác được cấp theo từng môn tại mục Phân công môn học.</p>
     @if (!sua)
     {
         <p class="form-text mb-3">Khi bạn lưu, hệ thống gửi mật khẩu tạm đến địa chỉ email vừa nhập.</p>
@@ -43,6 +37,3 @@
     </div>
 </form>
 
-@section Scripts {
-    <script src="~/js/quan-tri-tai-khoan.js" asp-append-version="true"></script>
-}

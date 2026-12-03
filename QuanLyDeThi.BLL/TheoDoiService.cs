@@ -14,9 +14,7 @@ public class TheoDoiService(TheoDoiRepository repository, MonHocRepository monHo
             ? phanCongRepository.LayMonDuocGiao(nguoi.Id, nguoi.VaiTro)
             : monHocRepository.LayDanhSach();
     public DataTable LayChuong(NguoiDungTheoDoi nguoi, int monHocId)
-        => nguoi.BoMonId is int boMonId
-            ? baiRepository.LayChuong(monHocId, boMonId, nguoi.Id, nguoi.VaiTro)
-            : new DataTable();
+        => baiRepository.LayChuong(monHocId, nguoi.BoMonId, nguoi.Id, nguoi.VaiTro);
     public DataTable TimBai(NguoiDungTheoDoi nguoi, string? tuKhoa, int? monHocId, int? chuongId, int? mucDo, string? trangThai,
         string? loaiBai = null)
         => repository.TimBai(nguoi.Id, nguoi.BoMonId, nguoi.VaiTro, tuKhoa, monHocId, chuongId, mucDo, trangThai, loaiBai);
@@ -39,8 +37,7 @@ public class TheoDoiService(TheoDoiRepository repository, MonHocRepository monHo
     public (DataTable TheoMon, DataTable ChoDuyet, DataTable HoatDong) LayTongQuanTruongBoMon(NguoiDungTheoDoi nguoi)
     {
         KiemTraVaiTro(nguoi, "TruongBoMon");
-        var boMonId = nguoi.BoMonId ?? throw new ArgumentException("Trưởng bộ môn cần có ngành.", nameof(nguoi));
-        return (BaoCaoBai(nguoi, null, null, null), baiRepository.LayChoDuyet(boMonId, nguoi.Id, gioiHan: 4),
+        return (BaoCaoBai(nguoi, null, null, null), baiRepository.LayChoDuyet(nguoi.BoMonId, nguoi.Id, gioiHan: 4),
             LayHoatDongTongQuan(nguoi));
     }
 

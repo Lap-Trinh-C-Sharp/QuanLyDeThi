@@ -6,22 +6,22 @@ namespace QuanLyDeThi.BLL;
 public class BaiThuVienService(
     BaiThuVienRepository repository, MonHocRepository monHocRepository)
 {
-    public DataTable LayDanhSach(int nguoiTaoId, int boMonId, string? loaiBai = null)
+    public DataTable LayDanhSach(int nguoiTaoId, int? boMonId, string? loaiBai = null)
         => repository.LayDanhSach(nguoiTaoId, boMonId, loaiBai);
 
-    public string? Xoa(int baiId, int nguoiTaoId, int boMonId)
+    public string? Xoa(int baiId, int nguoiTaoId, int? boMonId)
         => baiId <= 0 ? "Mã bài không hợp lệ." : repository.Xoa(baiId, nguoiTaoId, boMonId);
 
-    public DataTable LayMonHoc(int boMonId)
-        => monHocRepository.LayDanhSach(boMonId: boMonId);
+    public DataTable LayMonHoc()
+        => monHocRepository.LayDanhSach();
 
-    public DataTable LayChuong(int monHocId, int boMonId, int nguoiId, string vaiTro = "GiaoVien")
+    public DataTable LayChuong(int monHocId, int? boMonId, int nguoiId, string vaiTro = "GiaoVien")
         => repository.LayChuong(monHocId, boMonId, nguoiId, vaiTro);
 
-    public DataRow? TimBaiDeSua(int baiId, int nguoiTaoId, int boMonId)
+    public DataRow? TimBaiDeSua(int baiId, int nguoiTaoId, int? boMonId)
         => repository.TimBaiDeSua(baiId, nguoiTaoId, boMonId);
 
-    public string? LuuBai(int? baiId, int nguoiTaoId, int boMonId,
+    public string? LuuBai(int? baiId, int nguoiTaoId, int? boMonId,
         int? monHocId, int? chuongId, int? mucDo, string? noiDung, string? dapAn,
         string? huongDanCham, bool guiDuyet, string loaiBai = HinhThucBai.TuLuan,
         PhuongAnTracNghiem? phuongAn = null)
@@ -68,16 +68,16 @@ public class BaiThuVienService(
         return daLuu ? null : "Không lưu được. Hãy kiểm tra môn học, chương và trạng thái của bài.";
     }
 
-    public DataTable LayChoDuyet(int boMonId, int nguoiDuyetId)
-        => repository.LayChoDuyet(boMonId, nguoiDuyetId);
+    public DataTable LayChoDuyet(int? boMonId, int nguoiDuyetId, int? gioiHan = null)
+        => repository.LayChoDuyet(boMonId, nguoiDuyetId, gioiHan);
 
-    public DataRow? TimBaiChoDuyet(int baiId, int boMonId, int nguoiDuyetId)
+    public DataRow? TimBaiChoDuyet(int baiId, int? boMonId, int nguoiDuyetId)
         => repository.TimBaiChoDuyet(baiId, boMonId, nguoiDuyetId);
 
-    public DataRow? TimBaiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int boMonId)
+    public DataRow? TimBaiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int? boMonId)
         => repository.TimBaiDeNghiNgungSuDung(baiId, nguoiTaoId, boMonId);
 
-    public string? GuiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int boMonId, string? lyDo)
+    public string? GuiDeNghiNgungSuDung(int baiId, int nguoiTaoId, int? boMonId, string? lyDo)
     {
         var noiDung = lyDo?.Trim();
         if (string.IsNullOrEmpty(noiDung) || noiDung.Length > 500)
@@ -88,10 +88,10 @@ public class BaiThuVienService(
             : "Bài không còn ở trạng thái Sẵn sàng hoặc đã có đề nghị chờ xử lý.";
     }
 
-    public DataTable LayDeNghiNgungSuDung(int boMonId, int nguoiDuyetId)
+    public DataTable LayDeNghiNgungSuDung(int? boMonId, int nguoiDuyetId)
         => repository.LayDeNghiNgungSuDung(boMonId, nguoiDuyetId);
 
-    public string? XuLyDeNghiNgungSuDung(int deNghiId, int boMonId, int nguoiDuyetId, bool chapThuan, string? lyDo)
+    public string? XuLyDeNghiNgungSuDung(int deNghiId, int? boMonId, int nguoiDuyetId, bool chapThuan, string? lyDo)
     {
         var ghiChu = lyDo?.Trim();
         if (ghiChu?.Length > 500)
@@ -102,10 +102,10 @@ public class BaiThuVienService(
         return repository.XuLyDeNghiNgungSuDung(deNghiId, boMonId, nguoiDuyetId, chapThuan,
             string.IsNullOrEmpty(ghiChu) ? null : ghiChu)
             ? null
-            : "Đề nghị không còn chờ xử lý hoặc nằm ngoài phạm vi ngành.";
+            : "Đề nghị không còn chờ xử lý hoặc nằm ngoài phạm vi môn học được giao.";
     }
 
-    public string? XuLyDuyet(int baiId, int luotGui, int boMonId, int nguoiDuyetId,
+    public string? XuLyDuyet(int baiId, int luotGui, int? boMonId, int nguoiDuyetId,
         bool chapNhan, string? lyDo)
     {
         if (baiId <= 0 || luotGui <= 0)

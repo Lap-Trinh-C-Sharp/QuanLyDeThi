@@ -6,45 +6,36 @@ namespace QuanLyDeThi.BLL;
 public class MonHocService(MonHocRepository repository)
 {
     public DataTable LayDanhSach(string? tuKhoa = null, int? boMonId = null)
-    => repository.LayDanhSach(tuKhoa?.Trim(), boMonId);
+        => repository.LayDanhSach(tuKhoa?.Trim(), boMonId);
 
     public DataTable LayBoMon() => repository.LayBoMon();
 
-    public DataRow? TimTheoId(int id, int boMonId)
-    => repository.TimTheoId(id, boMonId);
+    public IReadOnlyList<int> LayNganhIds(int monHocId)
+        => repository.LayNganhIds(monHocId);
 
-    public string? Them(string? maMon, string? tenMon, int? soTinChi, int? boMonId)
-        => Luu(null, maMon, tenMon, soTinChi, boMonId);
+    public string? Them(string? maMon, string? tenMon, int? soTinChi, IReadOnlyCollection<int>? nganhIds)
+        => Luu(null, maMon, tenMon, soTinChi, nganhIds);
 
-    public string? Sua(int id, string? maMon, string? tenMon, int? soTinChi, int? boMonId)
-        => Luu(id, maMon, tenMon, soTinChi, boMonId);
+    public string? Sua(int id, string? maMon, string? tenMon, int? soTinChi, IReadOnlyCollection<int>? nganhIds)
+        => id <= 0 ? "Môn học không hợp lệ." : Luu(id, maMon, tenMon, soTinChi, nganhIds);
 
-    private string? Luu(int? id, string? maMon, string? tenMon, int? soTinChi, int? boMonId)
+    private string? Luu(int? id, string? maMon, string? tenMon, int? soTinChi,
+        IReadOnlyCollection<int>? nganhIds)
     {
         var ma = maMon?.Trim() ?? "";
         var ten = tenMon?.Trim() ?? "";
+        if (ma.Length is 0 or > 20) return "Mã môn phải có từ 1 đến 20 ký tự.";
+        if (ten.Length is 0 or > 150) return "Tên môn phải có từ 1 đến 150 ký tự.";
+        if (soTinChi is null or <= 0) return "Số tín chỉ phải lớn hơn 0.";
 
-        if (ma.Length == 0 || ma.Length > 20)
-            return "Mã môn phải có từ 1 đến 20 ký tự.";
-
-        if (ten.Length == 0 || ten.Length > 150)
-            return "Tên môn phải có từ 1 đến 150 ký tự.";
-
-        if (soTinChi is null or <= 0)
-            return "Số tín chỉ phải lớn hơn 0.";
-
-        if (boMonId is null or <= 0)
-            return "Bạn cần chọn ngành.";
+        var nganhHopLe = nganhIds?.Where(id => id > 0).Distinct().ToArray() ?? [];
+        if (nganhHopLe.Length == 0) return "Hãy chọn ít nhất một ngành áp dụng môn học này.";
 
         return id.HasValue
-            ? repository.Sua(id.Value, ma, ten, soTinChi.Value, boMonId.Value)
-            : repository.Them(ma, ten, soTinChi.Value, boMonId.Value);
+            ? repository.Sua(id.Value, ma, ten, soTinChi.Value, nganhHopLe)
+            : repository.Them(ma, ten, soTinChi.Value, nganhHopLe);
     }
-    public string? Xoa(int id, int boMonId)
-    {
-        if (id <= 0)
-            return "Môn học không hợp lệ.";
 
-        return repository.Xoa(id, boMonId);
-    }
+    public string? Xoa(int id)
+        => id <= 0 ? "Mã môn học không hợp lệ." : repository.Xoa(id);
 }

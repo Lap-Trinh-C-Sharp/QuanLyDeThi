@@ -12,24 +12,19 @@
 {
     <div class="alert alert-success" role="status">@thongBao</div>
 }
-
 @if (TempData["Loi"] is string loi)
 {
     <div class="alert alert-danger" role="alert">@loi</div>
 }
 
-<form asp-controller="MonHoc" asp-action="Index"
-      method="get" class="row g-2 align-items-end mb-3">
+<form asp-controller="MonHoc" asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
     <div class="col-md-6">
         <label for="tuKhoa" class="form-label">Mã hoặc tên môn</label>
-        <input id="tuKhoa" name="tuKhoa" value="@tuKhoa"
-               type="search" maxlength="150" class="form-control" />
+        <input id="tuKhoa" name="tuKhoa" value="@tuKhoa" type="search" maxlength="150" class="form-control" />
     </div>
-
     <div class="col-md-auto">
         <button type="submit" class="btn btn-primary">Tìm</button>
-        <a asp-controller="MonHoc" asp-action="Index"
-           class="btn btn-outline-secondary">Xóa lọc</a>
+        <a asp-controller="MonHoc" asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
     </div>
 </form>
 
@@ -38,86 +33,80 @@
     <a asp-controller="MonHoc" asp-action="Create" class="btn btn-primary mb-3">Thêm môn học</a>
 }
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Mã môn</th>
-            <th>Tên môn</th>
-            <th>Số tín chỉ</th>
-            <th>Ngành</th>
-            @if (User.IsInRole("QuanTriVien"))
-            {
-                <th>Trưởng bộ môn phụ trách</th>
-                <th>Thao tác</th>
-            }
-        </tr>
-    </thead>
-    <tbody>
-        @if (Model.Bang.Rows.Count == 0)
-        {
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
             <tr>
-                <td colspan="@soCot">Không tìm thấy môn học được phân công.</td>
-            </tr>
-        }
-
-        @foreach (System.Data.DataRow row in Model.Bang.Rows)
-        {
-            <tr>
-                <td>@(row["MaMon"])</td>
-                <td>@(row["TenMon"])</td>
-                <td>@(row["SoTinChi"])</td>
-                <td>@(row["TenBoMon"])</td>
+                <th>Mã môn</th>
+                <th>Tên môn</th>
+                <th>Số tín chỉ</th>
+                <th>Ngành áp dụng</th>
                 @if (User.IsInRole("QuanTriVien"))
                 {
-                    var monHocId = (int)row["MonHocId"];
-                    var nganhId = (int)row["BoMonId"];
-                    <td>
-                        @if (Model.TruongBoMonTheoMon.TryGetValue(monHocId, out var truong))
-                        {
-                            <div class="mb-2">@truong.TenHienThi</div>
-                            <form asp-action="CapNhatTruongBoMon" method="post" class="d-inline" onsubmit="return confirm('Gỡ phân công Trưởng bộ môn khỏi môn này?');">
-                                <input type="hidden" name="monHocId" value="@monHocId" />
-                                <input type="hidden" name="truongBoMonId" value="@truong.TaiKhoanId" />
-                                <input type="hidden" name="dangHoatDong" value="false" />
-                                <button class="btn btn-outline-danger btn-sm">Gỡ phân công</button>
-                            </form>
-                        }
-                        else if (Model.TruongBoMonsTheoNganh.TryGetValue(nganhId, out var truongBoMons) && truongBoMons.Count > 0)
-                        {
-                            <form asp-action="CapNhatTruongBoMon" method="post" class="d-flex gap-2">
-                                <input type="hidden" name="monHocId" value="@monHocId" />
-                                <input type="hidden" name="dangHoatDong" value="true" />
-                                <select name="truongBoMonId" class="form-select form-select-sm" required>
-                                    <option value="">-- Chọn Trưởng bộ môn --</option>
-                                    @foreach (var taiKhoan in truongBoMons)
-                                    {
-                                        <option value="@taiKhoan.Value">@taiKhoan.Text</option>
-                                    }
-                                </select>
-                                <button class="btn btn-primary btn-sm text-nowrap">Giao phụ trách</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <span class="text-secondary small">Chưa có Trưởng bộ môn thuộc ngành này.</span>
-                        }
-                    </td>
-                    <td>
-                        <a asp-controller="MonHoc" asp-action="Edit"
-                           asp-route-id="@(row["MonHocId"])"
-                           class="btn btn-outline-primary btn-sm">Sửa</a>
-
-                        <form asp-controller="MonHoc" asp-action="Delete"
-                              asp-route-id="@(row["MonHocId"])"
-                              method="post" class="d-inline"
-                              onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?');">
-                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                Xóa
-                            </button>
-                        </form>
-                    </td>
+                    <th>Trưởng bộ môn phụ trách</th>
+                    <th>Thao tác</th>
                 }
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @if (Model.Bang.Rows.Count == 0)
+            {
+                <tr><td colspan="@soCot">Không tìm thấy môn học được phân công.</td></tr>
+            }
+            @foreach (System.Data.DataRow row in Model.Bang.Rows)
+            {
+                var monHocId = (int)row["MonHocId"];
+                <tr>
+                    <td>@row["MaMon"]</td>
+                    <td>@row["TenMon"]</td>
+                    <td>@row["SoTinChi"]</td>
+                    <td>@(row["TenBoMon"] as string ?? "Chưa gắn ngành")</td>
+                    @if (User.IsInRole("QuanTriVien"))
+                    {
+                        <td>
+                            @if (Model.TruongBoMonTheoMon.TryGetValue(monHocId, out var truong))
+                            {
+                                <div class="mb-2">@truong.TenHienThi</div>
+                                <form asp-action="CapNhatTruongBoMon" method="post" class="d-inline"
+                                      onsubmit="return confirm('Gỡ phân công Trưởng bộ môn khỏi môn này?');">
+                                    <input type="hidden" name="monHocId" value="@monHocId" />
+                                    <input type="hidden" name="truongBoMonId" value="@truong.TaiKhoanId" />
+                                    <input type="hidden" name="dangHoatDong" value="false" />
+                                    <button class="btn btn-outline-danger btn-sm">Gỡ phân công</button>
+                                </form>
+                            }
+                            else if (Model.TruongBoMonsTheoMon.TryGetValue(monHocId, out var danhSach) && danhSach.Count > 0)
+                            {
+                                <form asp-action="CapNhatTruongBoMon" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="monHocId" value="@monHocId" />
+                                    <input type="hidden" name="dangHoatDong" value="true" />
+                                    <select name="truongBoMonId" class="form-select form-select-sm" required>
+                                        <option value="">-- Chọn Trưởng bộ môn --</option>
+                                        @foreach (var taiKhoan in danhSach)
+                                        {
+                                            <option value="@taiKhoan.Value">@taiKhoan.Text</option>
+                                        }
+                                    </select>
+                                    <button class="btn btn-primary btn-sm text-nowrap">Giao phụ trách</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-secondary small">Chưa có tài khoản Trưởng bộ môn hoạt động.</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-controller="MonHoc" asp-action="Edit" asp-route-id="@monHocId"
+                               class="btn btn-outline-primary btn-sm">Sửa</a>
+                            <form asp-controller="MonHoc" asp-action="Delete" asp-route-id="@monHocId"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

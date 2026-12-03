@@ -338,7 +338,8 @@ public class DeThiRepository(string connectionString)
         const string sql = """
             SELECT d.DeThiId, d.TenDe, m.MaMon, m.TenMon, d.NamHoc, d.HocKy,
                    d.SoBai, d.ThoiGianLamBai, d.ThangDiem, ct.ThuTu, ct.MucDo,
-                   ct.TenChuongBanSao, ct.Diem, ct.NoiDungBanSao, d.LoaiDe, bm.TenBoMon,
+                   ct.TenChuongBanSao, ct.Diem, ct.NoiDungBanSao, d.LoaiDe,
+                   COALESCE(nganh.TenNganh, bm.TenBoMon) AS TenBoMon,
                    CASE WHEN ct.PhuongAnABanSao IS NOT NULL THEN N'TracNghiem' ELSE N'TuLuan' END AS LoaiBai,
                    ct.PhuongAnABanSao AS PhuongAnA, ct.PhuongAnBBanSao AS PhuongAnB,
                    ct.PhuongAnCBanSao AS PhuongAnC, ct.PhuongAnDBanSao AS PhuongAnD,
@@ -346,7 +347,13 @@ public class DeThiRepository(string connectionString)
                    CASE WHEN @LaDapAn = 1 THEN ct.HuongDanChamBanSao END AS HuongDanChamBanSao
             FROM dbo.DeThi AS d
             JOIN dbo.MonHoc AS m ON m.MonHocId = d.MonHocId
-            JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            LEFT JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            OUTER APPLY (
+                SELECT STRING_AGG(b.TenBoMon, N', ') AS TenNganh
+                FROM dbo.MonHocNganh AS mn
+                JOIN dbo.BoMon AS b ON b.BoMonId = mn.NganhId
+                WHERE mn.MonHocId = m.MonHocId
+            ) AS nganh
             JOIN dbo.ChiTietDeThi AS ct ON ct.DeThiId = d.DeThiId
             WHERE d.DeThiId = @DeThiId AND d.NguoiTaoId = @NguoiTaoId
               AND d.TrangThai = N'SanSangIn' AND d.NguonDaDuyet = 1

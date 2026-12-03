@@ -99,14 +99,11 @@ public class DuyetBaiController(BaiThuVienService service) : Controller
     private IActionResult HienThiChiTiet(DataRow bai, string? lyDo = null)
         => View("ChiTiet", new DuyetBaiModel(bai) { LyDo = lyDo });
 
-    private (int Id, int BoMonId)? LayNguoiDuyet()
+    private (int Id, int? BoMonId)? LayNguoiDuyet()
     {
         if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var id) || id <= 0)
             return null;
 
-        if (!int.TryParse(User.FindFirst("BoMonId")?.Value, out var boMonId) || boMonId <= 0)
-            return null;
-
-        return (id, boMonId);
+        return (id, null);
     }
 }

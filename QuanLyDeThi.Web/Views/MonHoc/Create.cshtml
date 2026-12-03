@@ -9,11 +9,7 @@
 
 <h1>@tieuDe</h1>
 
-<form asp-controller="MonHoc"
-      asp-action="@tenAction"
-      asp-route-id="@Model.MonHocId"
-      method="post">
-
+<form asp-controller="MonHoc" asp-action="@tenAction" asp-route-id="@Model.MonHocId" method="post">
     <div asp-validation-summary="All" class="text-danger"></div>
 
     <div class="mb-3">
@@ -31,22 +27,31 @@
         <input asp-for="SoTinChi" class="form-control" type="number" min="1" />
     </div>
 
-    <div class="mb-3">
-        <label asp-for="BoMonId" class="form-label">Ngành</label>
-        @if (Model.MonHocId.HasValue)
+    <fieldset class="mb-3">
+        <legend class="form-label">Ngành áp dụng</legend>
+        <div class="form-text mb-2">Chọn tất cả ngành có chương trình học môn này. Một môn có thể thuộc nhiều ngành.</div>
+        @if (Model.Nganhs.Count == 0)
         {
-            <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select" disabled></select>
+            <div class="text-danger">Chưa có ngành nào. Hãy thêm ngành trước khi tạo môn học.</div>
         }
         else
         {
-            <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select">
-                <option value="">-- Chọn ngành --</option>
-            </select>
+            <div class="row g-2">
+                @foreach (var nganh in Model.Nganhs)
+                {
+                    var id = $"nganh-{nganh.Value}";
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="NganhIds"
+                                   id="@id" value="@nganh.Value" checked="@nganh.Selected" />
+                            <label class="form-check-label" for="@id">@nganh.Text</label>
+                        </div>
+                    </div>
+                }
+            </div>
         }
-    </div>
+    </fieldset>
 
     <button type="submit" class="btn btn-primary">Lưu</button>
-    <a asp-controller="MonHoc" asp-action="Index" class="btn btn-outline-secondary">
-        Quay lại
-    </a>
+    <a asp-controller="MonHoc" asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
 </form>

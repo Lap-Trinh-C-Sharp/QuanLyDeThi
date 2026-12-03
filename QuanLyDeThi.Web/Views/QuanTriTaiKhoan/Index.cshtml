@@ -21,10 +21,6 @@
         </select>
     </div>
     <div class="col-md-3">
-        <label asp-for="BoMonId" class="form-label">Ngành</label>
-        <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select"><option value="">Tất cả</option></select>
-    </div>
-    <div class="col-md-2">
         <label asp-for="BiKhoa" class="form-label">Trạng thái</label>
         <select asp-for="BiKhoa" class="form-select">
             <option value="">Tất cả</option>
@@ -32,7 +28,7 @@
             <option value="true">Đã khóa</option>
         </select>
     </div>
-    <div class="col-md-2"><button class="btn btn-primary">Tìm</button><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
+    <div class="col-md-4"><button class="btn btn-primary">Tìm</button><a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a></div>
 </form>
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a asp-action="Create" class="btn btn-primary">Thêm tài khoản</a>
@@ -40,24 +36,22 @@
 </div>
 <div class="table-responsive">
     <table class="table align-middle">
-        <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Ngành</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
         <tbody>
             @if (Model.Bang.Rows.Count == 0)
             {
-                <tr><td colspan="7">Chưa có tài khoản phù hợp.</td></tr>
+                <tr><td colspan="6">Chưa có tài khoản phù hợp.</td></tr>
             }
             @foreach (System.Data.DataRow row in Model.Bang.Rows)
             {
                 var khoa = (bool)row["BiKhoa"];
                 var choDatMatKhau = (bool)row["CanDatMatKhau"];
                 var laQuanTriGoc = row["VaiTro"] is "QuanTriVien";
-                var nganh = row["TenBoMon"] as string ?? "Toàn hệ thống";
                 <tr>
                     <td>@row["TenDangNhap"]</td>
                     <td class="text-break">@(row["HoTen"] as string ?? "—")</td>
                     <td class="text-break">@(row["Email"] as string ?? "—")</td>
                     <td>@(laQuanTriGoc ? "Quản trị viên gốc" : HienThi.VaiTro(row["VaiTro"] as string))</td>
-                    <td>@nganh</td>
                     <td>@(khoa ? "Đã khóa" : choDatMatKhau ? "Chờ đặt mật khẩu" : "Hoạt động")</td>
                     <td class="text-nowrap">
                         @if (laQuanTriGoc)

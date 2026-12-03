@@ -14,26 +14,26 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
     [HttpGet]
     public IActionResult Index([FromQuery] string? tuKhoa)
     {
-        if (!LayNguoiHienTai(out var actorId, out var role, out var boMonId)) return Forbid();
-        var bang = service.LayDanhSach(tuKhoa, role == "QuanTriVien" ? null : boMonId);
+        if (!LayNguoiHienTai(out var actorId, out var role)) return Forbid();
+        var bang = service.LayDanhSach(tuKhoa);
         if (role == "TruongBoMon") bang = LocTheoMonDuocGiao(bang, actorId);
         var model = new MonHocDanhSachModel(bang) { TuKhoa = tuKhoa };
+
         if (role == "QuanTriVien")
         {
             var taiKhoan = phanCong.LayTaiKhoanDuocPhanCong(null, "TruongBoMon");
-            foreach (var nganhId in bang.Rows.Cast<DataRow>().Select(row => (int)row["BoMonId"]).Distinct())
+            foreach (DataRow mon in bang.Rows)
             {
-                var danhSach = new List<SelectListItem>();
+                var ds = new List<SelectListItem>();
                 foreach (DataRow row in taiKhoan.Rows)
                 {
-                    if (row["BoMonId"] is not int taiKhoanNganh || taiKhoanNganh != nganhId) continue;
                     var ten = row["HoTen"] as string;
                     var dangNhap = (string)row["TenDangNhap"];
-                    danhSach.Add(new SelectListItem(
+                    ds.Add(new SelectListItem(
                         string.IsNullOrWhiteSpace(ten) ? dangNhap : $"{ten} ({dangNhap})",
                         ((int)row["TaiKhoanId"]).ToString()));
                 }
-                model.TruongBoMonsTheoNganh[nganhId] = danhSach;
+                model.TruongBoMonsTheoMon[(int)mon["MonHocId"]] = ds;
             }
 
             foreach (DataRow row in phanCong.LayPhanCong(actorId, role, null).Rows)
@@ -46,13 +46,14 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
                     (int)row["NguoiDungId"], string.IsNullOrWhiteSpace(ten) ? dangNhap : $"{ten} ({dangNhap})");
             }
         }
+
         return View(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public IActionResult CapNhatTruongBoMon(int monHocId, int truongBoMonId, bool dangHoatDong)
     {
-        if (!LayNguoiHienTai(out var actorId, out var role, out _) || role != "QuanTriVien") return Forbid();
+        if (!LayNguoiHienTai(out var actorId, out var role) || role != "QuanTriVien") return Forbid();
         var loi = phanCong.CapNhat(actorId, role, truongBoMonId, monHocId, dangHoatDong);
         TempData[loi is null ? "ThanhCong" : "Loi"] = loi ??
             (dangHoatDong ? "Đã giao Trưởng bộ môn phụ trách môn học." : "Đã gỡ Trưởng bộ môn khỏi môn học.");
@@ -72,7 +73,7 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
         if (!User.IsInRole("QuanTriVien")) return Forbid();
         if (ModelState.IsValid)
         {
-            var loi = service.Them(model.MaMon, model.TenMon, model.SoTinChi, model.BoMonId);
+            var loi = service.Them(model.MaMon, model.TenMon, model.SoTinChi, model.NganhIds);
             if (loi is null) return RedirectToAction(nameof(Index));
             ModelState.AddModelError("", loi);
         }
@@ -85,14 +86,15 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
         if (!User.IsInRole("QuanTriVien")) return Forbid();
         var row = TimMonHoc(id);
         if (row is null) return NotFound();
-        return HienThiForm(new MonHocCreateModel
+        var model = new MonHocCreateModel
         {
             MonHocId = id,
             MaMon = (string)row["MaMon"],
             TenMon = (string)row["TenMon"],
             SoTinChi = (int)row["SoTinChi"],
-            BoMonId = (int)row["BoMonId"]
-        });
+            NganhIds = service.LayNganhIds(id).ToList()
+        };
+        return HienThiForm(model);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -100,18 +102,14 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
     {
         if (!User.IsInRole("QuanTriVien")) return Forbid();
         if (id <= 0) return NotFound();
-        var row = TimMonHoc(id);
-        if (row is null) return NotFound();
+        if (TimMonHoc(id) is null) return NotFound();
         model.MonHocId = id;
-        var boMonId = (int)row["BoMonId"];
-        ModelState.Remove(nameof(MonHocCreateModel.BoMonId));
         if (ModelState.IsValid)
         {
-            var loi = service.Sua(id, model.MaMon, model.TenMon, model.SoTinChi, boMonId);
+            var loi = service.Sua(id, model.MaMon, model.TenMon, model.SoTinChi, model.NganhIds);
             if (loi is null) return RedirectToAction(nameof(Index));
             ModelState.AddModelError("", loi);
         }
-        model.BoMonId = boMonId;
         return HienThiForm(model);
     }
 
@@ -119,23 +117,25 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
     public IActionResult Delete([FromRoute] int id)
     {
         if (!User.IsInRole("QuanTriVien")) return Forbid();
-        var row = TimMonHoc(id);
-        if (row is null) return NotFound();
-        var loi = service.Xoa(id, (int)row["BoMonId"]);
-        if (loi is null) TempData["ThanhCong"] = "Đã xóa môn học.";
-        else TempData["Loi"] = loi;
+        var loi = service.Xoa(id);
+        TempData[loi is null ? "ThanhCong" : "Loi"] = loi ?? "Đã xóa môn học.";
         return RedirectToAction(nameof(Index));
     }
 
     private IActionResult HienThiForm(MonHocCreateModel model)
     {
-        model.BoMons.Clear();
+        model.Nganhs.Clear();
+        var daChon = model.NganhIds.ToHashSet();
         foreach (DataRow row in service.LayBoMon().Rows)
-            model.BoMons.Add(new SelectListItem
+        {
+            var id = (int)row["BoMonId"];
+            model.Nganhs.Add(new SelectListItem
             {
-                Value = ((int)row["BoMonId"]).ToString(),
-                Text = (string)row["TenBoMon"]
+                Value = id.ToString(),
+                Text = (string)row["TenBoMon"],
+                Selected = daChon.Contains(id)
             });
+        }
         return View("Create", model);
     }
 
@@ -153,15 +153,11 @@ public class MonHocController(MonHocService service, PhanCongMonHocService phanC
         return ketQua;
     }
 
-    private bool LayNguoiHienTai(out int actorId, out string role, out int? boMonId)
+    private bool LayNguoiHienTai(out int actorId, out string role)
     {
         actorId = 0;
         role = User.FindFirstValue(ClaimTypes.Role) ?? "";
-        boMonId = null;
-        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out actorId) || actorId <= 0) return false;
-        if (role == "QuanTriVien") return true;
-        if (role != "TruongBoMon" || !int.TryParse(User.FindFirst("BoMonId")?.Value, out var id) || id <= 0) return false;
-        boMonId = id;
-        return true;
+        return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out actorId)
+            && actorId > 0 && role is "QuanTriVien" or "TruongBoMon";
     }
 }

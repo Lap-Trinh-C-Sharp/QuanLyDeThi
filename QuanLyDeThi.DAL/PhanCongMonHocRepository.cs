@@ -8,10 +8,16 @@ public sealed class PhanCongMonHocRepository(string connectionString)
     public DataTable LayMonDuocGiao(int nguoiDungId, string vaiTroMonHoc)
     {
         const string sql = """
-            SELECT m.MonHocId, m.MaMon, m.TenMon, m.BoMonId, bm.TenBoMon
+            SELECT m.MonHocId, m.MaMon, m.TenMon, m.BoMonId,
+                   COALESCE(nganh.TenNganh, bm.TenBoMon) AS TenBoMon
             FROM dbo.PhanCongMonHoc AS p
             JOIN dbo.MonHoc AS m ON m.MonHocId = p.MonHocId
-            JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            LEFT JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            OUTER APPLY (
+                SELECT STRING_AGG(b.TenBoMon, N', ') AS TenNganh
+                FROM dbo.MonHocNganh AS mn JOIN dbo.BoMon AS b ON b.BoMonId=mn.NganhId
+                WHERE mn.MonHocId=m.MonHocId
+            ) AS nganh
             JOIN dbo.TaiKhoan AS tk ON tk.TaiKhoanId = p.NguoiDungId
             WHERE p.NguoiDungId = @NguoiDungId AND p.VaiTroMonHoc = @VaiTroMonHoc
               AND p.DangHoatDong = 1 AND tk.BiKhoa = 0 AND tk.VaiTro = @VaiTroMonHoc
@@ -55,10 +61,9 @@ public sealed class PhanCongMonHocRepository(string connectionString)
     public DataTable LayTaiKhoanDuocPhanCong(int? boMonId, string vaiTroTaiKhoan)
     {
         const string sql = """
-            SELECT t.TaiKhoanId, t.TenDangNhap, t.HoTen, t.BoMonId, bm.TenBoMon
-            FROM dbo.TaiKhoan AS t LEFT JOIN dbo.BoMon AS bm ON bm.BoMonId=t.BoMonId
+            SELECT t.TaiKhoanId, t.TenDangNhap, t.HoTen
+            FROM dbo.TaiKhoan AS t
             WHERE t.VaiTro = @VaiTro AND t.BiKhoa = 0
-              AND (@BoMonId IS NULL OR t.BoMonId = @BoMonId)
             ORDER BY COALESCE(NULLIF(t.HoTen, N''), t.TenDangNhap), t.TenDangNhap;
             """;
         return Doc(sql, I("@BoMonId", boMonId), S("@VaiTro", 20, vaiTroTaiKhoan));
@@ -67,8 +72,14 @@ public sealed class PhanCongMonHocRepository(string connectionString)
     public DataTable LayMonHocDePhanCong(int? boMonId, int? truongBoMonId)
     {
         const string sql = """
-            SELECT m.MonHocId, m.MaMon, m.TenMon, bm.TenBoMon
-            FROM dbo.MonHoc AS m JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            SELECT m.MonHocId, m.MaMon, m.TenMon,
+                   COALESCE(nganh.TenNganh, bm.TenBoMon) AS TenBoMon
+            FROM dbo.MonHoc AS m LEFT JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            OUTER APPLY (
+                SELECT STRING_AGG(b.TenBoMon, N', ') AS TenNganh
+                FROM dbo.MonHocNganh AS mn JOIN dbo.BoMon AS b ON b.BoMonId=mn.NganhId
+                WHERE mn.MonHocId=m.MonHocId
+            ) AS nganh
             WHERE (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
               AND (@TruongBoMonId IS NULL OR EXISTS (
                     SELECT 1 FROM dbo.PhanCongMonHoc AS p
@@ -83,21 +94,26 @@ public sealed class PhanCongMonHocRepository(string connectionString)
     {
         const string sql = """
             SELECT p.PhanCongId, p.NguoiDungId, p.MonHocId, p.VaiTroMonHoc,
-                   p.DangHoatDong, m.MaMon, m.TenMon, bm.TenBoMon,
+                   p.DangHoatDong, m.MaMon, m.TenMon, COALESCE(nganh.TenNganh, bm.TenBoMon) AS TenBoMon,
                    tk.TenDangNhap, tk.HoTen,
                    nguoi.TenDangNhap AS NguoiPhanCong
             FROM dbo.PhanCongMonHoc AS p
             JOIN dbo.MonHoc AS m ON m.MonHocId = p.MonHocId
-            JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            LEFT JOIN dbo.BoMon AS bm ON bm.BoMonId = m.BoMonId
+            OUTER APPLY (
+                SELECT STRING_AGG(b.TenBoMon, N', ') AS TenNganh
+                FROM dbo.MonHocNganh AS mn JOIN dbo.BoMon AS b ON b.BoMonId=mn.NganhId
+                WHERE mn.MonHocId=m.MonHocId
+            ) AS nganh
             JOIN dbo.TaiKhoan AS tk ON tk.TaiKhoanId = p.NguoiDungId
             JOIN dbo.TaiKhoan AS nguoi ON nguoi.TaiKhoanId = p.NguoiPhanCongId
             WHERE (@VaiTroThucHien = N'QuanTriVien' AND p.VaiTroMonHoc = N'TruongBoMon')
                OR (@VaiTroThucHien = N'TruongBoMon' AND p.VaiTroMonHoc = N'GiaoVien'
-                   AND m.BoMonId = @BoMonId AND EXISTS (
+                   AND (@BoMonId IS NULL OR m.BoMonId = @BoMonId) AND EXISTS (
                        SELECT 1 FROM dbo.PhanCongMonHoc AS own
                        WHERE own.NguoiDungId = @NguoiThucHienId AND own.MonHocId = p.MonHocId
                          AND own.VaiTroMonHoc = N'TruongBoMon' AND own.DangHoatDong = 1))
-            ORDER BY bm.TenBoMon, m.MaMon, p.VaiTroMonHoc, tk.TenDangNhap;
+            ORDER BY m.MaMon, p.VaiTroMonHoc, tk.TenDangNhap;
             """;
         return Doc(sql, I("@NguoiThucHienId", nguoiThucHienId),
             S("@VaiTroThucHien", 20, vaiTroNguoiThucHien), I("@BoMonId", boMonId));
@@ -110,23 +126,21 @@ public sealed class PhanCongMonHocRepository(string connectionString)
             SET XACT_ABORT ON;
             DECLARE @VaiTroDuocGiao nvarchar(20) =
                 CASE WHEN @ActorRole = N'QuanTriVien' THEN N'TruongBoMon' ELSE N'GiaoVien' END;
-            DECLARE @BoMonId int;
-
-            SELECT @BoMonId = m.BoMonId FROM dbo.MonHoc AS m WHERE m.MonHocId = @MonHocId;
-            IF @BoMonId IS NULL BEGIN SELECT N'Môn học không còn tồn tại.'; RETURN; END;
+            IF NOT EXISTS (SELECT 1 FROM dbo.MonHoc WHERE MonHocId=@MonHocId)
+            BEGIN SELECT N'Môn học không còn tồn tại.'; RETURN; END;
 
             IF @ActorRole = N'QuanTriVien'
             BEGIN
                 IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@ActorId AND VaiTro=N'QuanTriVien' AND BiKhoa=0)
-                   OR NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@TargetId AND VaiTro=N'TruongBoMon' AND BoMonId=@BoMonId AND BiKhoa=0)
-                BEGIN SELECT N'Chỉ quản trị viên mới được phân công trưởng bộ môn trong cùng ngành.'; RETURN; END;
+                   OR NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@TargetId AND VaiTro=N'TruongBoMon' AND BiKhoa=0)
+                BEGIN SELECT N'Chỉ quản trị viên mới được giao tài khoản Trưởng bộ môn.'; RETURN; END;
             END
             ELSE IF @ActorRole = N'TruongBoMon'
             BEGIN
-                IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@ActorId AND VaiTro=N'TruongBoMon' AND BoMonId=@BoMonId AND BiKhoa=0)
+                IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@ActorId AND VaiTro=N'TruongBoMon' AND BiKhoa=0)
                    OR NOT EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc WHERE NguoiDungId=@ActorId AND MonHocId=@MonHocId AND VaiTroMonHoc=N'TruongBoMon' AND DangHoatDong=1)
-                   OR NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@TargetId AND VaiTro=N'GiaoVien' AND BoMonId=@BoMonId AND BiKhoa=0)
-                BEGIN SELECT N'Bạn chỉ được phân công giáo viên vào môn mình phụ trách và cùng ngành.'; RETURN; END;
+                   OR NOT EXISTS (SELECT 1 FROM dbo.TaiKhoan WHERE TaiKhoanId=@TargetId AND VaiTro=N'GiaoVien' AND BiKhoa=0)
+                BEGIN SELECT N'Bạn chỉ được phân công giáo viên vào môn mình phụ trách.'; RETURN; END;
             END
             ELSE BEGIN SELECT N'Vai trò không được phép phân công.'; RETURN; END;
 

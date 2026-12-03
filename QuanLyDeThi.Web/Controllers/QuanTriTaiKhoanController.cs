@@ -2,7 +2,6 @@ using System.Data;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using QuanLyDeThi.BLL;
 using QuanLyDeThi.Web.Models;
 using QuanLyDeThi.Web.Services;
@@ -16,11 +15,10 @@ public class QuanTriTaiKhoanController(QuanTriTaiKhoanService service, GuiMatKha
     private int? NguoiThucHienId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) && id > 0 ? id : null;
 
     [HttpGet]
-    public IActionResult Index(string? tuKhoa, string? vaiTro, int? boMonId, bool? biKhoa)
+    public IActionResult Index(string? tuKhoa, string? vaiTro, bool? biKhoa)
     {
-        var model = new QuanTriTaiKhoanDanhSachModel(service.LayDanhSach(tuKhoa, vaiTro, boMonId, biKhoa))
-        { TuKhoa = tuKhoa, VaiTro = vaiTro, BoMonId = boMonId, BiKhoa = biKhoa };
-        DienBoMon(model.BoMons);
+        var model = new QuanTriTaiKhoanDanhSachModel(service.LayDanhSach(tuKhoa, vaiTro, null, biKhoa))
+        { TuKhoa = tuKhoa, VaiTro = vaiTro, BiKhoa = biKhoa };
         return View(model);
     }
 
@@ -40,8 +38,7 @@ public class QuanTriTaiKhoanController(QuanTriTaiKhoanService service, GuiMatKha
             TenDangNhap = (string)row["TenDangNhap"],
             HoTen = row["HoTen"] as string,
             Email = row["Email"] as string,
-            VaiTro = (string)row["VaiTro"],
-            BoMonId = row["BoMonId"] as int?,
+            VaiTro = (string)row["VaiTro"]
         });
     }
 
@@ -79,7 +76,7 @@ public class QuanTriTaiKhoanController(QuanTriTaiKhoanService service, GuiMatKha
         model.TaiKhoanId = id;
         if (ModelState.IsValid)
         {
-            var loi = service.Luu(id, model.TenDangNhap, model.VaiTro, model.BoMonId, actor, model.HoTen, model.Email);
+            var loi = service.Luu(id, model.TenDangNhap, model.VaiTro, null, actor, model.HoTen, model.Email);
             if (loi is null)
             {
                 if (id.HasValue)
@@ -120,15 +117,5 @@ public class QuanTriTaiKhoanController(QuanTriTaiKhoanService service, GuiMatKha
         });
     }
 
-    private IActionResult HienThiForm(QuanTriTaiKhoanModel model)
-    {
-        DienBoMon(model.BoMons);
-        return View("Create", model);
-    }
-    private void DienBoMon(List<SelectListItem> ds)
-    {
-        ds.Clear();
-        foreach (DataRow row in service.LayBoMon().Rows)
-            ds.Add(new SelectListItem((string)row["TenBoMon"], ((int)row["BoMonId"]).ToString()));
-    }
+    private IActionResult HienThiForm(QuanTriTaiKhoanModel model) => View("Create", model);
 }
