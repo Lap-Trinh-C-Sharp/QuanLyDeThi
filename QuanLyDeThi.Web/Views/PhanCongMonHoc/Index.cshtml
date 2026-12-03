@@ -1,0 +1,83 @@
+@model QuanLyDeThi.Web.Models.PhanCongMonHocModel
+@{
+    ViewData["Title"] = "Phân công môn học";
+    var laQuanTri = User.IsInRole("QuanTriVien");
+    var tenVaiTro = laQuanTri ? "Trưởng bộ môn" : "Giáo viên";
+}
+
+<section class="container py-4">
+    <div class="mb-4">
+        <p class="text-uppercase text-success fw-semibold mb-1">Phân quyền theo phạm vi môn</p>
+        <h1 class="h2 mb-2">@(laQuanTri ? "Giao môn cho trưởng bộ môn" : "Giao môn cho giáo viên")</h1>
+        <p class="text-secondary mb-0">Chỉ tài khoản được phân công mới thao tác được với nội dung môn đó.</p>
+    </div>
+
+    @if (TempData["ThanhCong"] is string ok) { <div class="alert alert-success" role="status">@ok</div> }
+    @if (TempData["Loi"] is string err) { <div class="alert alert-danger" role="alert">@err</div> }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">@(laQuanTri ? "Phân công trưởng bộ môn" : "Phân công giáo viên")</h2>
+            <form asp-action="CapNhat" method="post" class="row g-3 align-items-end">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="col-lg-5">
+                    <label asp-for="MonHocId" class="form-label">Môn học</label>
+                    <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select" required>
+                        <option value="">-- Chọn môn --</option>
+                    </select>
+                </div>
+                <div class="col-lg-5">
+                    <label asp-for="NguoiDungId" class="form-label">@tenVaiTro</label>
+                    <select asp-for="NguoiDungId" asp-items="Model.NguoiDungs" class="form-select" required>
+                        <option value="">-- Chọn tài khoản --</option>
+                    </select>
+                </div>
+                <div class="col-lg-2">
+                    <input asp-for="DangHoatDong" type="hidden" value="true" />
+                    <button type="submit" class="btn btn-primary w-100">Cấp quyền</button>
+                </div>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">Thu hồi quyền tại danh sách bên dưới. Dữ liệu bài đã tạo và lịch sử vẫn được giữ nguyên.</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="d-flex justify-content-between align-items-center p-4 pb-3">
+                <h2 class="h5 mb-0">Các phân công @((laQuanTri ? "trưởng bộ môn" : "giáo viên"))</h2>
+                <span class="badge text-bg-light">@Model.PhanCong.Rows.Count phân công</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Môn học</th><th>Bộ môn</th><th>@tenVaiTro</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+                    <tbody>
+                    @if (Model.PhanCong.Rows.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-secondary py-4">Chưa có phân công phù hợp.</td></tr>
+                    }
+                    @foreach (System.Data.DataRow row in Model.PhanCong.Rows)
+                    {
+                        <tr>
+                            <td><strong>@row["MaMon"]</strong><div class="small text-secondary">@row["TenMon"]</div></td>
+                            <td>@row["TenBoMon"]</td>
+                            <td>@(row["HoTen"] is string fullName && !string.IsNullOrWhiteSpace(fullName) ? fullName : row["TenDangNhap"])</td>
+                            <td>@(row["DangHoatDong"] is true ? "Đang hoạt động" : "Đã thu hồi")</td>
+                            <td class="text-end">
+                            @if (row["DangHoatDong"] is true)
+                            {
+                                <form asp-action="CapNhat" method="post" class="d-inline" onsubmit="return confirm('Thu hồi quyền của tài khoản này ở môn học này?');">
+                                    <input type="hidden" name="MonHocId" value="@row["MonHocId"]" />
+                                    <input type="hidden" name="NguoiDungId" value="@row["NguoiDungId"]" />
+                                    <input type="hidden" name="DangHoatDong" value="false" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Thu hồi</button>
+                                </form>
+                            }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

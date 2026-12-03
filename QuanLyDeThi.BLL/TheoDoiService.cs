@@ -6,12 +6,17 @@ namespace QuanLyDeThi.BLL;
 
 public record NguoiDungTheoDoi(int Id, int? BoMonId, string VaiTro);
 
-public class TheoDoiService(TheoDoiRepository repository, MonHocRepository monHocRepository, BaiThuVienRepository baiRepository)
+public class TheoDoiService(TheoDoiRepository repository, MonHocRepository monHocRepository,
+    BaiThuVienRepository baiRepository, PhanCongMonHocRepository phanCongRepository)
 {
     public DataTable LayMonHoc(NguoiDungTheoDoi nguoi)
-        => monHocRepository.LayDanhSach(boMonId: nguoi.VaiTro is "GiaoVien" or "TruongBoMon" ? nguoi.BoMonId : null);
+        => nguoi.VaiTro is "GiaoVien" or "TruongBoMon"
+            ? phanCongRepository.LayMonDuocGiao(nguoi.Id, nguoi.VaiTro)
+            : monHocRepository.LayDanhSach();
     public DataTable LayChuong(NguoiDungTheoDoi nguoi, int monHocId)
-        => nguoi.BoMonId is int boMonId ? baiRepository.LayChuong(monHocId, boMonId) : new DataTable();
+        => nguoi.BoMonId is int boMonId
+            ? baiRepository.LayChuong(monHocId, boMonId, nguoi.Id, nguoi.VaiTro)
+            : new DataTable();
     public DataTable TimBai(NguoiDungTheoDoi nguoi, string? tuKhoa, int? monHocId, int? chuongId, int? mucDo, string? trangThai,
         string? loaiBai = null)
         => repository.TimBai(nguoi.Id, nguoi.BoMonId, nguoi.VaiTro, tuKhoa, monHocId, chuongId, mucDo, trangThai, loaiBai);

@@ -1,10 +1,15 @@
 @model QuanLyDeThi.Web.Models.DeThiXemTruocModel
+@using QuanLyDeThi.DAL
 @using System.Data
 @using System.Linq
 @{
     ViewData["Title"] = "Xem trước đề";
     var de = Model.ChiTiet.Rows[0];
-    var laTracNghiem = de["LoaiDe"] as string == "TracNghiem";
+    var loaiDe = de["LoaiDe"] as string;
+    var laHonHop = loaiDe == HinhThucBai.HonHop;
+    var baiTheoThuTu = Model.ChiTiet.Rows.Cast<DataRow>().ToDictionary(b => (int)b["ThuTu"]);
+    var soCauTracNghiem = Model.ChiTiet.Rows.Cast<DataRow>().Count(b => b["LoaiBai"] as string == HinhThucBai.TracNghiem);
+    var soBaiTuLuan = Model.ChiTiet.Rows.Count - soCauTracNghiem;
     var nguonDaDuyet = (bool)de["NguonDaDuyet"];
     var trangThai = de["TrangThai"] as string;
     var suaDuoc = nguonDaDuyet && trangThai == "Nhap";
@@ -23,6 +28,10 @@
     <p class="alert alert-info">Đề này thuộc luồng cũ. Hãy tạo đề mới từ thư viện đã duyệt để chốt và in.</p>
 }
 <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (laHonHop)
+{
+    <p class="alert alert-info">Đề gồm @soCauTracNghiem câu trắc nghiệm và @soBaiTuLuan bài tự luận.</p>
+}
 
 <section class="card p-4 mb-4">
     <div class="d-flex flex-wrap justify-content-between gap-2">
@@ -44,7 +53,7 @@
         <dd class="col-sm-9">@(de["ThoiGianLamBai"]) phút</dd>
         <dt class="col-sm-3">Thang điểm</dt>
         <dd class="col-sm-9">@(((decimal)de["ThangDiem"]).ToString("0.##"))</dd>
-        <dt class="col-sm-3">Số bài</dt>
+        <dt class="col-sm-3">Số câu/bài</dt>
         <dd class="col-sm-9">@(de["SoBai"])</dd>
     </dl>
 </section>
@@ -53,12 +62,12 @@
     <summary>Cơ cấu bài trong đề</summary>
     <div class="table-responsive mt-3">
         <table class="table mb-0">
-            <thead><tr><th scope="col">Chương</th><th scope="col">Mức độ</th><th scope="col">Số bài</th></tr></thead>
+            <thead><tr><th scope="col">Loại bài</th><th scope="col">Chương</th><th scope="col">Mức độ</th><th scope="col">Số câu/bài</th></tr></thead>
             <tbody>
                 @foreach (var nhom in Model.ChiTiet.Rows.Cast<DataRow>()
-                    .GroupBy(b => new { ChuongId = b["ChuongId"], Ten = b["TenChuongBanSao"] as string, MucDo = (byte)b["MucDo"] }))
+                    .GroupBy(b => new { LoaiBai = b["LoaiBai"] as string, ChuongId = b["ChuongId"], Ten = b["TenChuongBanSao"] as string, MucDo = (byte)b["MucDo"] }))
                 {
-                    <tr><td>@(nhom.Key.Ten ?? "Chưa phân chương")</td><td>@nhom.Key.MucDo</td><td>@nhom.Count()</td></tr>
+                    <tr><td>@HienThi.LoaiBai(nhom.Key.LoaiBai)</td><td>@(nhom.Key.Ten ?? "Chưa phân chương")</td><td>@nhom.Key.MucDo</td><td>@nhom.Count()</td></tr>
                 }
             </tbody>
         </table>
@@ -67,15 +76,16 @@
 
 @foreach (DataRow bai in Model.ChiTiet.Rows)
 {
+    var laTracNghiemBai = bai["LoaiBai"] as string == HinhThucBai.TracNghiem;
     <article class="card p-4 mb-3">
-        <h2 class="h5">@(laTracNghiem ? "Câu" : "Bài") @(bai["ThuTu"]) <span class="badge text-bg-light">Mức @(bai["MucDo"])</span></h2>
+        <h2 class="h5">@(laTracNghiemBai ? "Câu" : "Bài") @(bai["ThuTu"]) <span class="badge text-bg-light">@HienThi.LoaiBai(bai["LoaiBai"] as string) · Mức @(bai["MucDo"])</span></h2>
         <p class="text-muted">@(bai["TenChuongBanSao"] as string ?? "Chưa phân chương")</p>
         @if (bai["Diem"] is decimal diem)
         {
             <p><strong>Điểm</strong> @diem.ToString("0.##")</p>
         }
         <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["NoiDungBanSao"])</p>
-        @if (laTracNghiem)
+        @if (laTracNghiemBai)
         {
             @await Html.PartialAsync("_PhuongAnTracNghiem", bai)
         }
@@ -83,7 +93,7 @@
             <summary>Xem đáp án và hướng dẫn chấm</summary>
             <h3 class="h6 mt-3">Đáp án</h3>
             <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["DapAnBanSao"])</p>
-            <h3 class="h6">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</h3>
+            <h3 class="h6">@(laTracNghiemBai ? "Lời giải chi tiết" : "Hướng dẫn chấm")</h3>
             <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai["HuongDanChamBanSao"])</p>
         </details>
     </article>
@@ -93,14 +103,16 @@
 {
     <section class="card p-4 mt-4">
         <h2 class="h4">Phân bổ điểm</h2>
-        <p>Nhập điểm từng bài. Tổng điểm cần bằng thang điểm @(((decimal)de["ThangDiem"]).ToString("0.##")) khi chốt.</p>
+        <p>Nhập điểm từng câu/bài. Tổng điểm cần bằng thang điểm @(((decimal)de["ThangDiem"]).ToString("0.##")) khi chốt.</p>
         <form asp-controller="DeThi" asp-action="LuuDiem" asp-route-id="@(de["DeThiId"])" method="post">
             <div class="row g-3">
                 @for (var i = 0; i < Model.Diem.Count; i++)
                 {
+                    var thuTu = Model.Diem[i].ThuTu;
+                    var laCauTracNghiem = baiTheoThuTu[thuTu]["LoaiBai"] as string == HinhThucBai.TracNghiem;
                     <div class="col-sm-6 col-md-4">
                         <input asp-for="Diem[i].ThuTu" type="hidden" />
-                        <label asp-for="Diem[i].Diem" class="form-label">Điểm bài @Model.Diem[i].ThuTu</label>
+                        <label asp-for="Diem[i].Diem" class="form-label">Điểm @(laCauTracNghiem ? "câu" : "bài") @thuTu</label>
                         <input asp-for="Diem[i].Diem" class="form-control diem-bai" inputmode="decimal" maxlength="6" />
                     </div>
                 }

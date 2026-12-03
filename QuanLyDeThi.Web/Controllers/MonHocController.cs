@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -7,137 +8,122 @@ using QuanLyDeThi.Web.Models;
 
 namespace QuanLyDeThi.Web.Controllers;
 
-[Authorize(Roles = "TruongBoMon")]
-public class MonHocController(MonHocService service) : Controller
+[Authorize(Roles = "TruongBoMon,QuanTriVien")]
+public class MonHocController(MonHocService service, PhanCongMonHocService phanCong) : Controller
 {
-    private int? BoMonHienTai =>
-        int.TryParse(User.FindFirst("BoMonId")?.Value, out var id) && id > 0
-            ? id
-            : null;
-
     [HttpGet]
     public IActionResult Index([FromQuery] string? tuKhoa)
     {
-        if (BoMonHienTai is not int boMonId)
-            return Forbid();
-
+        if (!LayNguoiHienTai(out var actorId, out var role, out var boMonId)) return Forbid();
+        var bang = service.LayDanhSach(tuKhoa, role == "QuanTriVien" ? null : boMonId);
+        if (role == "TruongBoMon") bang = LocTheoMonDuocGiao(bang, actorId);
         ViewData["TuKhoa"] = tuKhoa;
-        return View(service.LayDanhSach(tuKhoa, boMonId));
+        return View(bang);
     }
 
     [HttpGet]
     public IActionResult Create()
     {
-        if (BoMonHienTai is not int boMonId)
-            return Forbid();
-
-        return HienThiForm(new MonHocCreateModel(), boMonId);
+        if (!User.IsInRole("QuanTriVien")) return Forbid();
+        return HienThiForm(new MonHocCreateModel());
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Create(MonHocCreateModel model)
     {
-        if (BoMonHienTai is not int boMonId)
-            return Forbid();
-
-        ModelState.Remove(nameof(MonHocCreateModel.BoMonId));
-
+        if (!User.IsInRole("QuanTriVien")) return Forbid();
         if (ModelState.IsValid)
         {
-            var loi = service.Them(
-                model.MaMon, model.TenMon, model.SoTinChi, boMonId);
-
-            if (loi is null)
-                return RedirectToAction(nameof(Index));
-
+            var loi = service.Them(model.MaMon, model.TenMon, model.SoTinChi, model.BoMonId);
+            if (loi is null) return RedirectToAction(nameof(Index));
             ModelState.AddModelError("", loi);
         }
-
-        return HienThiForm(model, boMonId);
+        return HienThiForm(model);
     }
 
     [HttpGet]
     public IActionResult Edit([FromRoute] int id)
     {
-        if (BoMonHienTai is not int boMonId)
-            return Forbid();
-
-        var row = service.TimTheoId(id, boMonId);
-        if (row is null)
-            return NotFound();
-
+        if (!User.IsInRole("QuanTriVien")) return Forbid();
+        var row = TimMonHoc(id);
+        if (row is null) return NotFound();
         return HienThiForm(new MonHocCreateModel
         {
             MonHocId = id,
             MaMon = (string)row["MaMon"],
             TenMon = (string)row["TenMon"],
-            SoTinChi = (int)row["SoTinChi"]
-        }, boMonId);
+            SoTinChi = (int)row["SoTinChi"],
+            BoMonId = (int)row["BoMonId"]
+        });
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Edit([FromRoute] int id, MonHocCreateModel model)
     {
-        if (BoMonHienTai is not int boMonId)
-            return Forbid();
-
-        if (id <= 0)
-            return NotFound();
-
+        if (!User.IsInRole("QuanTriVien")) return Forbid();
+        if (id <= 0) return NotFound();
+        var row = TimMonHoc(id);
+        if (row is null) return NotFound();
         model.MonHocId = id;
+        var boMonId = (int)row["BoMonId"];
         ModelState.Remove(nameof(MonHocCreateModel.BoMonId));
-
         if (ModelState.IsValid)
         {
-            var loi = service.Sua(
-                id, model.MaMon, model.TenMon, model.SoTinChi, boMonId);
-
-            if (loi is null)
-                return RedirectToAction(nameof(Index));
-
+            var loi = service.Sua(id, model.MaMon, model.TenMon, model.SoTinChi, boMonId);
+            if (loi is null) return RedirectToAction(nameof(Index));
             ModelState.AddModelError("", loi);
         }
-
-        return HienThiForm(model, boMonId);
+        model.BoMonId = boMonId;
+        return HienThiForm(model);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Delete([FromRoute] int id)
     {
-        if (BoMonHienTai is not int boMonId)
-            return Forbid();
-
-        var loi = service.Xoa(id, boMonId);
-
-        if (loi is null)
-            TempData["ThanhCong"] = "Đã xóa môn học.";
-        else
-            TempData["Loi"] = loi;
-
+        if (!User.IsInRole("QuanTriVien")) return Forbid();
+        var row = TimMonHoc(id);
+        if (row is null) return NotFound();
+        var loi = service.Xoa(id, (int)row["BoMonId"]);
+        if (loi is null) TempData["ThanhCong"] = "Đã xóa môn học.";
+        else TempData["Loi"] = loi;
         return RedirectToAction(nameof(Index));
     }
 
-    private IActionResult HienThiForm(MonHocCreateModel model, int boMonId)
+    private IActionResult HienThiForm(MonHocCreateModel model)
     {
-        model.BoMonId = boMonId;
         model.BoMons.Clear();
-
         foreach (DataRow row in service.LayBoMon().Rows)
-        {
-            if ((int)row["BoMonId"] == boMonId)
+            model.BoMons.Add(new SelectListItem
             {
-                model.BoMons.Add(new SelectListItem
-                {
-                    Value = boMonId.ToString(),
-                    Text = (string)row["TenBoMon"]
-                });
-                break;
-            }
-        }
-
+                Value = ((int)row["BoMonId"]).ToString(),
+                Text = (string)row["TenBoMon"]
+            });
         return View("Create", model);
+    }
+
+    private DataRow? TimMonHoc(int id)
+        => id <= 0 ? null : service.LayDanhSach().Rows.Cast<DataRow>()
+            .FirstOrDefault(row => (int)row["MonHocId"] == id);
+
+    private DataTable LocTheoMonDuocGiao(DataTable bang, int actorId)
+    {
+        var allowed = phanCong.LayMonDuocGiao(actorId, "TruongBoMon").Rows.Cast<DataRow>()
+            .Select(row => (int)row["MonHocId"]).ToHashSet();
+        var ketQua = bang.Clone();
+        foreach (DataRow row in bang.Rows)
+            if (allowed.Contains((int)row["MonHocId"])) ketQua.ImportRow(row);
+        return ketQua;
+    }
+
+    private bool LayNguoiHienTai(out int actorId, out string role, out int? boMonId)
+    {
+        actorId = 0;
+        role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+        boMonId = null;
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out actorId) || actorId <= 0) return false;
+        if (role == "QuanTriVien") return true;
+        if (role != "TruongBoMon" || !int.TryParse(User.FindFirst("BoMonId")?.Value, out var id) || id <= 0) return false;
+        boMonId = id;
+        return true;
     }
 }

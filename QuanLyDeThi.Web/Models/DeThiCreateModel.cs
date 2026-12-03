@@ -14,9 +14,14 @@ public class DeThiCreateModel
     public int? HocKy { get; set; }
     public int? ThoiGianLamBai { get; set; } = 60;
     public string? ThangDiem { get; set; } = "10";
-    public string? TongDiemMuc1 { get; set; } = "0";
-    public string? TongDiemMuc2 { get; set; } = "0";
-    public string? TongDiemMuc3 { get; set; } = "0";
+
+    public string? TongDiemTuLuanMuc1 { get; set; } = "0";
+    public string? TongDiemTuLuanMuc2 { get; set; } = "0";
+    public string? TongDiemTuLuanMuc3 { get; set; } = "0";
+    public string? TongDiemTracNghiemMuc1 { get; set; } = "0";
+    public string? TongDiemTracNghiemMuc2 { get; set; } = "0";
+    public string? TongDiemTracNghiemMuc3 { get; set; } = "0";
+
     public List<ChuongDeModel> Chuongs { get; set; } = new();
 
     [BindNever]
@@ -26,13 +31,19 @@ public class DeThiCreateModel
 public class ChuongDeModel
 {
     public int ChuongId { get; set; }
-    public int SoBaiMuc1 { get; set; }
-    public int SoBaiMuc2 { get; set; }
-    public int SoBaiMuc3 { get; set; }
+    public int SoBaiTuLuanMuc1 { get; set; }
+    public int SoBaiTuLuanMuc2 { get; set; }
+    public int SoBaiTuLuanMuc3 { get; set; }
+    public int SoCauTracNghiemMuc1 { get; set; }
+    public int SoCauTracNghiemMuc2 { get; set; }
+    public int SoCauTracNghiemMuc3 { get; set; }
 
     [BindNever] public int SoChuong { get; set; }
     [BindNever] public string TenChuong { get; set; } = "";
-    [BindNever] public int CoMuc1 { get; set; }
-    [BindNever] public int CoMuc2 { get; set; }
-    [BindNever] public int CoMuc3 { get; set; }
+    [BindNever] public int CoTuLuanMuc1 { get; set; }
+    [BindNever] public int CoTuLuanMuc2 { get; set; }
+    [BindNever] public int CoTuLuanMuc3 { get; set; }
+    [BindNever] public int CoTracNghiemMuc1 { get; set; }
+    [BindNever] public int CoTracNghiemMuc2 { get; set; }
+    [BindNever] public int CoTracNghiemMuc3 { get; set; }
 }

@@ -33,9 +33,16 @@
 
     <div class="mb-3">
         <label asp-for="BoMonId" class="form-label">Bộ môn</label>
-        <select asp-for="BoMonId" asp-items="Model.BoMons"
-                class="form-select" disabled>
-        </select>
+        @if (Model.MonHocId.HasValue)
+        {
+            <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select" disabled></select>
+        }
+        else
+        {
+            <select asp-for="BoMonId" asp-items="Model.BoMons" class="form-select">
+                <option value="">-- Chọn bộ môn --</option>
+            </select>
+        }
     </div>
 
     <button type="submit" class="btn btn-primary">Lưu</button>

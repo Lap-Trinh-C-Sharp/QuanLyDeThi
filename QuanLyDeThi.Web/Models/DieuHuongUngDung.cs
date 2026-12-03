@@ -17,7 +17,8 @@ public static class DieuHuongUngDung
                 ds.Add(new("Tra cứu bài", "Tìm nhanh bài, xem phản hồi và tiếp tục công việc của bạn.", "TraCuu", "Bai", "Tra cứu bài", "search", "blue"));
                 break;
             case "TruongBoMon":
-                ds.Add(new("Quản lý môn học", "Quản lý các môn học thuộc bộ môn của bạn.", "MonHoc", "Index", "Môn học", "book", "green"));
+                ds.Add(new("Môn được giao", "Xem danh sách môn được quản trị viên phân công.", "MonHoc", "Index", "Môn học", "book", "green"));
+                ds.Add(new("Phân công giáo viên", "Giao hoặc thu hồi quyền giáo viên theo môn bạn phụ trách.", "PhanCongMonHoc", "Index", "Phân công môn", "users", "blue"));
                 ds.Add(new("Quản lý chương", "Thiết lập các chương theo đề cương môn học.", "Chuong", "Index", "Quản lý chương", "layers", "blue"));
                 ds.Add(new("Duyệt bài thư viện", "Kiểm tra nội dung, chương và mức độ của bài được gửi duyệt.", "DuyetBai", "Index", "Bài chờ duyệt", "check", "amber"));
                 ds.Add(new("Tra cứu thư viện", "Tìm bài và xem phản hồi trong phạm vi bộ môn.", "TraCuu", "Bai", "Tra cứu bài", "search", "purple"));
@@ -30,6 +31,8 @@ public static class DieuHuongUngDung
             case "QuanTriVien":
                 ds.Add(new("Quản lý tài khoản", "Tạo tài khoản, gán vai trò, bộ môn và quản lý trạng thái.", "QuanTriTaiKhoan", "Index", "Tài khoản", "users", "green"));
                 ds.Add(new("Quản lý bộ môn", "Cập nhật danh sách bộ môn và kiểm tra dữ liệu tham chiếu.", "BoMon", "Index", "Bộ môn", "building", "blue"));
+                ds.Add(new("Quản lý môn học", "Tạo và cập nhật danh mục môn học.", "MonHoc", "Index", "Môn học", "book", "purple"));
+                ds.Add(new("Phân công trưởng bộ môn", "Chỉ định trưởng bộ môn cho từng môn học.", "PhanCongMonHoc", "Index", "Phân công môn", "users", "amber"));
                 ds.Add(new("Quản lý chương", "Quản lý chương kiến thức của các môn trong hệ thống.", "Chuong", "Index", "Quản lý chương", "layers", "purple"));
                 break;
         }

@@ -15,8 +15,8 @@ public class BaiThuVienService(
     public DataTable LayMonHoc(int boMonId)
         => monHocRepository.LayDanhSach(boMonId: boMonId);
 
-    public DataTable LayChuong(int monHocId, int boMonId)
-        => repository.LayChuong(monHocId, boMonId);
+    public DataTable LayChuong(int monHocId, int boMonId, int nguoiId, string vaiTro = "GiaoVien")
+        => repository.LayChuong(monHocId, boMonId, nguoiId, vaiTro);
 
     public DataRow? TimBaiDeSua(int baiId, int nguoiTaoId, int boMonId)
         => repository.TimBaiDeSua(baiId, nguoiTaoId, boMonId);

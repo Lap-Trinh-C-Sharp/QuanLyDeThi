@@ -5,7 +5,9 @@ namespace QuanLyDeThi.Web.Models;
 public static class HienThi
 {
     public static string LoaiBai(string? giaTri)
-        => giaTri == QuanLyDeThi.DAL.HinhThucBai.TracNghiem ? "Trắc nghiệm" : "Tự luận";
+        => giaTri == QuanLyDeThi.DAL.HinhThucBai.HonHop
+            ? "Hỗn hợp (trắc nghiệm và tự luận)"
+            : (giaTri == QuanLyDeThi.DAL.HinhThucBai.TracNghiem ? "Trắc nghiệm" : "Tự luận");
 
     public static string VaiTro(string? giaTri) => giaTri switch
     {

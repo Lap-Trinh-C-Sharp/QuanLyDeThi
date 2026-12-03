@@ -5,39 +5,45 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using QuanLyDeThi.BLL;
+using QuanLyDeThi.DAL;
 using QuanLyDeThi.Web.Models;
 
 namespace QuanLyDeThi.Web.Controllers;
 
 [Authorize(Roles = "GiaoVien")]
-public class BaiThuVienController(BaiThuVienService service) : Controller
+public class BaiThuVienController(BaiThuVienService service, PhanCongMonHocService phanCong) : Controller
 {
     [HttpGet]
-    public IActionResult Index()
+    public IActionResult Index([FromQuery] string? loaiBai)
     {
         if (LayThongTinGiaoVien() is not { } giaoVien)
             return Forbid();
 
-        return View(service.LayDanhSach(giaoVien.NguoiTaoId, giaoVien.BoMonId));
+        loaiBai = ChuanHoaLoaiBai(loaiBai);
+        ViewData["LoaiBai"] = loaiBai;
+        return View(service.LayDanhSach(giaoVien.NguoiTaoId, giaoVien.BoMonId, loaiBai));
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public IActionResult Create([FromQuery] string? loaiBai)
     {
         if (LayThongTinGiaoVien() is not { } giaoVien)
             return Forbid();
 
-        return HienThiForm(new BaiThuVienCreateModel(), giaoVien.BoMonId);
+        return HienThiForm(new BaiThuVienCreateModel
+        {
+            LoaiBai = ChuanHoaLoaiBai(loaiBai)
+        }, giaoVien.NguoiTaoId, giaoVien.BoMonId);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Delete([FromRoute] int id)
+    public IActionResult Delete([FromRoute] int id, [FromQuery] string? loaiBai)
     {
         if (LayThongTinGiaoVien() is not { } giaoVien)
             return Forbid();
         var loi = service.Xoa(id, giaoVien.NguoiTaoId, giaoVien.BoMonId);
         TempData[loi is null ? "ThanhCong" : "Loi"] = loi ?? "Đã xóa bài chưa sử dụng.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { loaiBai = ChuanHoaLoaiBai(loaiBai) });
     }
 
     [HttpGet]
@@ -49,7 +55,7 @@ public class BaiThuVienController(BaiThuVienService service) : Controller
         if (monHocId <= 0)
             return BadRequest();
 
-        var chuongs = service.LayChuong(monHocId, giaoVien.BoMonId);
+        var chuongs = service.LayChuong(monHocId, giaoVien.BoMonId, giaoVien.NguoiTaoId, "GiaoVien");
         return Json(chuongs.Rows.Cast<DataRow>().Select(row => new
         {
             id = (int)row["ChuongId"],
@@ -78,11 +84,16 @@ public class BaiThuVienController(BaiThuVienService service) : Controller
             MonHocId = (int)row["MonHocId"],
             ChuongId = row["ChuongId"] is int chuongId ? chuongId : null,
             MucDo = (byte)row["MucDo"],
+            LoaiBai = row["LoaiBai"] as string ?? HinhThucBai.TuLuan,
             NoiDung = row["NoiDung"] as string,
+            PhuongAnA = row["PhuongAnA"] as string,
+            PhuongAnB = row["PhuongAnB"] as string,
+            PhuongAnC = row["PhuongAnC"] as string,
+            PhuongAnD = row["PhuongAnD"] as string,
             DapAn = row["DapAn"] as string,
             HuongDanCham = row["HuongDanCham"] as string,
             LyDoYeuCauSua = row["LyDoYeuCauSua"] as string
-        }, giaoVien.BoMonId);
+        }, giaoVien.NguoiTaoId, giaoVien.BoMonId);
     }
 
     [HttpPost]
@@ -105,14 +116,18 @@ public class BaiThuVienController(BaiThuVienService service) : Controller
 
         if (ModelState.IsValid)
         {
+            var phuongAn = model.LoaiBai == HinhThucBai.TracNghiem
+                ? new PhuongAnTracNghiem(model.PhuongAnA, model.PhuongAnB, model.PhuongAnC, model.PhuongAnD)
+                : null;
             var loi = service.LuuBai(
                 baiId, giaoVien.NguoiTaoId, giaoVien.BoMonId, model.MonHocId, model.ChuongId,
-                model.MucDo, model.NoiDung, model.DapAn, model.HuongDanCham, guiDuyet);
+                model.MucDo, model.NoiDung, model.DapAn, model.HuongDanCham, guiDuyet,
+                model.LoaiBai, phuongAn);
 
             if (loi is null)
             {
                 TempData["ThanhCong"] = guiDuyet ? "Đã gửi bài cho Trưởng bộ môn duyệt." : "Đã lưu bài.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index), new { loaiBai = ChuanHoaLoaiBai(model.LoaiBai) });
             }
 
             ModelState.AddModelError("", loi);
@@ -124,13 +139,16 @@ public class BaiThuVienController(BaiThuVienService service) : Controller
             if (bai is null)
             {
                 TempData["Loi"] = "Bài không còn ở trạng thái có thể sửa.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index), new { loaiBai = ChuanHoaLoaiBai(model.LoaiBai) });
             }
             model.LyDoYeuCauSua = bai["LyDoYeuCauSua"] as string;
         }
 
-        return HienThiForm(model, giaoVien.BoMonId);
+        return HienThiForm(model, giaoVien.NguoiTaoId, giaoVien.BoMonId);
     }
+
+    private static string ChuanHoaLoaiBai(string? loaiBai)
+        => HinhThucBai.HopLe(loaiBai) ? loaiBai! : HinhThucBai.TuLuan;
 
     private (int NguoiTaoId, int BoMonId)? LayThongTinGiaoVien()
     {
@@ -144,10 +162,10 @@ public class BaiThuVienController(BaiThuVienService service) : Controller
         return (nguoiTaoId, boMonId);
     }
 
-    private IActionResult HienThiForm(BaiThuVienCreateModel model, int boMonId)
+    private IActionResult HienThiForm(BaiThuVienCreateModel model, int nguoiTaoId, int boMonId)
     {
         model.MonHocs.Clear();
-        foreach (DataRow row in service.LayMonHoc(boMonId).Rows)
+        foreach (DataRow row in phanCong.LayMonDuocGiao(nguoiTaoId, "GiaoVien").Rows)
         {
             model.MonHocs.Add(new SelectListItem
             {
@@ -159,7 +177,7 @@ public class BaiThuVienController(BaiThuVienService service) : Controller
         model.Chuongs.Clear();
         if (model.MonHocId is int monHocId && monHocId > 0)
         {
-            foreach (DataRow row in service.LayChuong(monHocId, boMonId).Rows)
+            foreach (DataRow row in service.LayChuong(monHocId, boMonId, nguoiTaoId, "GiaoVien").Rows)
             {
                 model.Chuongs.Add(new SelectListItem
                 {

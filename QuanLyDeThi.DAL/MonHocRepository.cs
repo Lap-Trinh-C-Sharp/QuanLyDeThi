@@ -8,17 +8,17 @@ public class MonHocRepository(string connectionString)
     public DataTable LayDanhSach(string? tuKhoa = null, int? boMonId = null)
     {
         const string sql = """
-        SELECT m.MonHocId, m.MaMon, m.TenMon, m.SoTinChi, b.TenBoMon
-        FROM dbo.MonHoc AS m
-        INNER JOIN dbo.BoMon AS b ON b.BoMonId = m.BoMonId
-        WHERE (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
-          AND (
-              @TuKhoa = N''
-              OR CHARINDEX(@TuKhoa, m.MaMon) > 0
-              OR CHARINDEX(@TuKhoa, m.TenMon) > 0
-          )
-        ORDER BY m.MaMon
-        """;
+            SELECT m.MonHocId, m.MaMon, m.TenMon, m.SoTinChi, m.BoMonId, b.TenBoMon
+            FROM dbo.MonHoc AS m
+            INNER JOIN dbo.BoMon AS b ON b.BoMonId = m.BoMonId
+            WHERE (@BoMonId IS NULL OR m.BoMonId = @BoMonId)
+              AND (
+                  @TuKhoa = N''
+                  OR CHARINDEX(@TuKhoa, m.MaMon) > 0
+                  OR CHARINDEX(@TuKhoa, m.TenMon) > 0
+              )
+            ORDER BY m.MaMon
+            """;
 
         using var connection = new SqlConnection(connectionString);
         using var command = new SqlCommand(sql, connection);
@@ -87,8 +87,8 @@ public class MonHocRepository(string connectionString)
         const string sqlSua = """
             UPDATE dbo.MonHoc
             SET MaMon = @MaMon,
-            TenMon = @TenMon,
-            SoTinChi = @SoTinChi
+                TenMon = @TenMon,
+                SoTinChi = @SoTinChi
             WHERE MonHocId = @Id AND BoMonId = @BoMonId;
             SELECT @@ROWCOUNT;
             """;
@@ -102,9 +102,7 @@ public class MonHocRepository(string connectionString)
         command.Parameters.Add("@BoMonId", SqlDbType.Int).Value = boMonId;
 
         if (id.HasValue)
-        {
             command.Parameters.Add("@Id", SqlDbType.Int).Value = id.Value;
-        }
 
         connection.Open();
 
@@ -123,13 +121,14 @@ public class MonHocRepository(string connectionString)
             return "Bộ môn không hợp lệ. Hãy chọn lại.";
         }
     }
+
     public string? Xoa(int id, int boMonId)
     {
         const string sql = """
-        DELETE FROM dbo.MonHoc
-        WHERE MonHocId = @Id AND BoMonId = @BoMonId;
-        SELECT @@ROWCOUNT;
-        """;
+            DELETE FROM dbo.MonHoc
+            WHERE MonHocId = @Id AND BoMonId = @BoMonId;
+            SELECT @@ROWCOUNT;
+            """;
 
         using var connection = new SqlConnection(connectionString);
         using var command = new SqlCommand(sql, connection);

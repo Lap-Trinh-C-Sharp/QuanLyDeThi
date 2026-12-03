@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Danh sách môn học";
     var tuKhoa = ViewData["TuKhoa"] as string ?? "";
+    var soCot = User.IsInRole("QuanTriVien") ? 5 : 4;
 }
 
 <h1>Danh sách môn học</h1>
@@ -32,9 +33,10 @@
     </div>
 </form>
 
-<a asp-controller="MonHoc" asp-action="Create" class="btn btn-primary mb-3">
-    Thêm môn học
-</a>
+@if (User.IsInRole("QuanTriVien"))
+{
+    <a asp-controller="MonHoc" asp-action="Create" class="btn btn-primary mb-3">Thêm môn học</a>
+}
 
 <table class="table">
     <thead>
@@ -43,14 +45,17 @@
             <th>Tên môn</th>
             <th>Số tín chỉ</th>
             <th>Bộ môn</th>
-            <th>Thao tác</th>
+            @if (User.IsInRole("QuanTriVien"))
+            {
+                <th>Thao tác</th>
+            }
         </tr>
     </thead>
     <tbody>
         @if (Model.Rows.Count == 0)
         {
             <tr>
-                <td colspan="5">Không tìm thấy môn học.</td>
+                <td colspan="@soCot">Không tìm thấy môn học được phân công.</td>
             </tr>
         }
 
@@ -61,20 +66,23 @@
                 <td>@(row["TenMon"])</td>
                 <td>@(row["SoTinChi"])</td>
                 <td>@(row["TenBoMon"])</td>
-                <td>
-                    <a asp-controller="MonHoc" asp-action="Edit"
-                       asp-route-id="@(row["MonHocId"])"
-                       class="btn btn-outline-primary btn-sm">Sửa</a>
+                @if (User.IsInRole("QuanTriVien"))
+                {
+                    <td>
+                        <a asp-controller="MonHoc" asp-action="Edit"
+                           asp-route-id="@(row["MonHocId"])"
+                           class="btn btn-outline-primary btn-sm">Sửa</a>
 
-                    <form asp-controller="MonHoc" asp-action="Delete"
-                          asp-route-id="@(row["MonHocId"])"
-                          method="post" class="d-inline"
-                          onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?');">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                            Xóa
-                        </button>
-                    </form>
-                </td>
+                        <form asp-controller="MonHoc" asp-action="Delete"
+                              asp-route-id="@(row["MonHocId"])"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                Xóa
+                            </button>
+                        </form>
+                    </td>
+                }
             </tr>
         }
     </tbody>

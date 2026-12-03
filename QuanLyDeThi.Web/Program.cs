@@ -20,6 +20,8 @@ public class Program
 
         builder.Services.AddScoped<MonHocRepository>(_ => new(connectionString));
         builder.Services.AddScoped<MonHocService>();
+        builder.Services.AddScoped<PhanCongMonHocRepository>(_ => new(connectionString));
+        builder.Services.AddScoped<PhanCongMonHocService>();
         builder.Services.AddScoped<TaiKhoanRepository>(_ => new(connectionString));
         builder.Services.AddScoped<TaiKhoanService>();
         builder.Services.AddScoped<BaiThuVienRepository>(_ => new(connectionString));

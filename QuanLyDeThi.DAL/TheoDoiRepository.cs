@@ -7,8 +7,12 @@ namespace QuanLyDeThi.DAL;
 public class TheoDoiRepository(string connectionString)
 {
     private const string PhamViBai = """
-        ((@VaiTro = N'GiaoVien' AND b.NguoiTaoId = @NguoiId AND m.BoMonId = @BoMonId)
-         OR (@VaiTro = N'TruongBoMon' AND m.BoMonId = @BoMonId))
+        ((@VaiTro = N'GiaoVien' AND b.NguoiTaoId = @NguoiId AND EXISTS (
+              SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
+                AND p.MonHocId=b.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1))
+         OR (@VaiTro = N'TruongBoMon' AND EXISTS (
+              SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
+                AND p.MonHocId=b.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1)))
         """;
 
     public DataTable TimBai(int nguoiId, int? boMonId, string vaiTro, string? tuKhoa,
@@ -134,6 +138,8 @@ public class TheoDoiRepository(string connectionString)
                 JOIN dbo.MonHoc AS m ON m.MonHocId = b.MonHocId
                 LEFT JOIN dbo.Chuong AS c ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
                 WHERE b.NguoiTaoId = @NguoiId AND m.BoMonId = @BoMonId
+                  AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
+                    AND p.MonHocId=m.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1)
                   AND b.TrangThai IN (N'Nhap', N'YeuCauSua')
             )
             SELECT BaiId, MaMon, SoChuong, MucDo, TrangThai, TomTat
@@ -161,9 +167,13 @@ public class TheoDoiRepository(string connectionString)
               AND (
                 (@VaiTro = N'GiaoVien' AND h.LoaiDoiTuong = N'BaiThuVien'
                     AND COALESCE(h.NguoiSoHuuId, b.NguoiTaoId) = @NguoiId
-                    AND COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId)
+                    AND COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId
+                    AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
+                      AND p.MonHocId=mb.MonHocId AND p.VaiTroMonHoc=N'GiaoVien' AND p.DangHoatDong=1))
                 OR (@VaiTro = N'TruongBoMon' AND h.LoaiDoiTuong = N'BaiThuVien'
-                    AND COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId)
+                    AND COALESCE(h.BoMonId, mb.BoMonId) = @BoMonId
+                    AND EXISTS (SELECT 1 FROM dbo.PhanCongMonHoc p WHERE p.NguoiDungId=@NguoiId
+                      AND p.MonHocId=mb.MonHocId AND p.VaiTroMonHoc=N'TruongBoMon' AND p.DangHoatDong=1))
                 OR (@VaiTro = N'KhaoThi' AND h.LoaiDoiTuong = N'DeThi'
                     AND COALESCE(h.NguoiSoHuuId, d.NguoiTaoId) = @NguoiId)
                 OR (@VaiTro = N'QuanTriVien' AND h.LoaiDoiTuong IN (N'TaiKhoan', N'BoMon'))

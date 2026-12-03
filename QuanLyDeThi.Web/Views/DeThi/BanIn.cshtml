@@ -1,9 +1,17 @@
 @model System.Data.DataTable
+@using System.Data
+@using System.Linq
+@using QuanLyDeThi.DAL
 
 @{
     var laDapAn = ViewData["LaDapAn"] is true;
     var de = Model.Rows[0];
-    var laTracNghiem = de["LoaiDe"] as string == "TracNghiem";
+    var loaiDe = de["LoaiDe"] as string;
+    var laTracNghiem = loaiDe == HinhThucBai.TracNghiem;
+    var laHonHop = loaiDe == HinhThucBai.HonHop;
+    var coTracNghiem = Model.Rows.Cast<DataRow>().Any(b => b["LoaiBai"] as string == HinhThucBai.TracNghiem);
+    var soCauTracNghiem = Model.Rows.Cast<DataRow>().Count(b => b["LoaiBai"] as string == HinhThucBai.TracNghiem);
+    var soBaiTuLuan = Model.Rows.Count - soCauTracNghiem;
     var tenBoMon = de["TenBoMon"] as string ?? "Bộ môn";
     var maDe = Convert.ToInt32(de["DeThiId"]).ToString("D4");
     ViewData["Title"] = laDapAn ? "Bản in đáp án" : "Bản in đề thi";
@@ -133,6 +141,13 @@
         margin: .75rem 0 1rem;
         break-inside: avoid;
         page-break-inside: avoid;
+    }
+
+    .exam-section-heading {
+        border-bottom: 1px solid #555;
+        font-size: 14pt;
+        margin: 1rem 0 .5rem;
+        padding-bottom: .25rem;
     }
 
     .exam-question-title {
@@ -307,9 +322,11 @@
                 <div class="exam-code">MÃ ĐỀ<br>@maDe</div>
             </div>
             <hr class="exam-rule">
-            <h1 class="exam-title">@(laDapAn ? (laTracNghiem ? "ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT" : "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM") : "ĐỀ THI KẾT THÚC HỌC PHẦN")</h1>
+            <h1 class="exam-title">@(laDapAn
+                ? (laHonHop ? "ĐÁP ÁN, LỜI GIẢI VÀ HƯỚNG DẪN CHẤM" : (laTracNghiem ? "ĐÁP ÁN VÀ LỜI GIẢI CHI TIẾT" : "ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM"))
+                : "ĐỀ THI KẾT THÚC HỌC PHẦN")</h1>
             <h2 class="exam-name">@(de["TenDe"])</h2>
-            <p class="exam-subtitle">@(laTracNghiem ? "Hình thức: Trắc nghiệm" : "Hình thức: Tự luận")</p>
+            <p class="exam-subtitle">Hình thức: @QuanLyDeThi.Web.Models.HienThi.LoaiBai(loaiDe)</p>
 
             <div class="exam-meta">
                 <p><strong>Môn học:</strong> @(de["MaMon"]) – @(de["TenMon"])</p>
@@ -333,14 +350,16 @@
             </section>
             <p class="exam-instructions">
                 <strong>Lưu ý:</strong>
-                @(laTracNghiem
-                    ? "Mỗi câu chỉ chọn một phương án. Thí sinh ghi đáp án theo đúng mã đề."
-                    : "Thí sinh làm bài trên giấy thi riêng, ghi rõ mã đề và không sử dụng tài liệu.")
+                @(laHonHop
+                    ? "Phần trắc nghiệm: mỗi câu chọn một phương án. Phần tự luận: trình bày lời giải trên giấy thi riêng. Ghi rõ mã đề."
+                    : (coTracNghiem
+                        ? "Mỗi câu chỉ chọn một phương án. Thí sinh ghi đáp án theo đúng mã đề."
+                        : "Thí sinh làm bài trên giấy thi riêng, ghi rõ mã đề và không sử dụng tài liệu."))
             </p>
             <hr class="exam-rule">
         }
 
-        @if (laDapAn && laTracNghiem)
+        @if (laDapAn && coTracNghiem)
         {
             <section class="exam-answer">
                 <h2 class="exam-answer-heading">Bảng đáp án nhanh</h2>
@@ -349,42 +368,53 @@
                     <tbody>
                         @foreach (System.Data.DataRow bai in Model.Rows)
                         {
-                            <tr><td>@(bai["ThuTu"])</td><td>@(bai["DapAnBanSao"])</td></tr>
+                            @if (bai["LoaiBai"] as string == HinhThucBai.TracNghiem)
+                            {
+                                <tr><td>@(bai["ThuTu"])</td><td>@(bai["DapAnBanSao"])</td></tr>
+                            }
                         }
                     </tbody>
                 </table>
             </section>
         }
 
-        @foreach (System.Data.DataRow bai in Model.Rows)
+        @foreach (var phan in Model.Rows.Cast<DataRow>().GroupBy(b => b["LoaiBai"] as string ?? HinhThucBai.TuLuan))
         {
-            <section class="exam-question">
-                <h2 class="exam-question-title">
-                    @(laTracNghiem ? "Câu" : "Bài") @(bai["ThuTu"])
-                    <span class="exam-points">(@(((decimal)bai["Diem"]).ToString("0.##")) điểm)</span>
-                </h2>
-                <p class="exam-question-text">@(bai["NoiDungBanSao"])</p>
+            var laTracNghiemBai = phan.Key == HinhThucBai.TracNghiem;
+            @if (laHonHop)
+            {
+                <h2 class="exam-section-heading">@(laTracNghiemBai ? "PHẦN I – TRẮC NGHIỆM" : "PHẦN II – TỰ LUẬN")</h2>
+            }
+            @foreach (DataRow bai in phan)
+            {
+                <section class="exam-question">
+                    <h2 class="exam-question-title">
+                        @(laTracNghiemBai ? "Câu" : "Bài") @(bai["ThuTu"])
+                        <span class="exam-points">(@(((decimal)bai["Diem"]).ToString("0.##")) điểm)</span>
+                    </h2>
+                    <p class="exam-question-text">@(bai["NoiDungBanSao"])</p>
 
-                @if (laTracNghiem)
-                {
-                    <ul class="exam-options">
-                        @foreach (var kyHieu in new[] { "A", "B", "C", "D" })
-                        {
-                            <li><strong>@(kyHieu).</strong> <span style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai[$"PhuongAn{kyHieu}"] as string ?? "")</span></li>
-                        }
-                    </ul>
-                }
+                    @if (laTracNghiemBai)
+                    {
+                        <ul class="exam-options">
+                            @foreach (var kyHieu in new[] { "A", "B", "C", "D" })
+                            {
+                                <li><strong>@(kyHieu).</strong> <span style="white-space: pre-wrap; overflow-wrap: anywhere;">@(bai[$"PhuongAn{kyHieu}"] as string ?? "")</span></li>
+                            }
+                        </ul>
+                    }
 
-                @if (laDapAn)
-                {
-                    <div class="exam-answer">
-                        <h3 class="exam-answer-heading">@(laTracNghiem ? "Đáp án đúng" : "Đáp án gợi ý")</h3>
-                        <p class="exam-answer-text">@(bai["DapAnBanSao"])</p>
-                        <h3 class="exam-answer-heading">@(laTracNghiem ? "Lời giải chi tiết" : "Hướng dẫn chấm")</h3>
-                        <p class="exam-answer-text">@(bai["HuongDanChamBanSao"])</p>
-                    </div>
-                }
-            </section>
+                    @if (laDapAn)
+                    {
+                        <div class="exam-answer">
+                            <h3 class="exam-answer-heading">@(laTracNghiemBai ? "Đáp án đúng" : "Đáp án gợi ý")</h3>
+                            <p class="exam-answer-text">@(bai["DapAnBanSao"])</p>
+                            <h3 class="exam-answer-heading">@(laTracNghiemBai ? "Lời giải chi tiết" : "Hướng dẫn chấm")</h3>
+                            <p class="exam-answer-text">@(bai["HuongDanChamBanSao"])</p>
+                        </div>
+                    }
+                </section>
+            }
         }
 
         @if (laDapAn)
@@ -397,7 +427,16 @@
                 <p>Cán bộ coi thi 1<br><br><br>………………………………</p>
                 <p>Cán bộ coi thi 2<br><br><br>………………………………</p>
             </div>
-            <div class="exam-end">—— HẾT —— &nbsp;·&nbsp; Đề gồm @(de["SoBai"]) @(laTracNghiem ? "câu" : "bài")</div>
+            <div class="exam-end">
+                @if (laHonHop)
+                {
+                    <span>—— HẾT —— &nbsp;·&nbsp; Đề gồm @soCauTracNghiem câu trắc nghiệm và @soBaiTuLuan bài tự luận</span>
+                }
+                else
+                {
+                    <span>—— HẾT —— &nbsp;·&nbsp; Đề gồm @(de["SoBai"]) @(laTracNghiem ? "câu" : "bài")</span>
+                }
+            </div>
         }
     </article>
 </div>

@@ -10,21 +10,30 @@ namespace QuanLyDeThi.DAL;
 
 public class DeThiRepository(string connectionString)
 {
-    public DataTable LayMaTran(int monHocId, string loaiDe = HinhThucBai.TuLuan)
+    public DataTable LayMaTran(int monHocId)
     {
         const string sql = """
             SELECT c.ChuongId, c.SoChuong, c.TenChuong,
-                   SUM(CASE WHEN b.MucDo = 1 THEN 1 ELSE 0 END) AS CoMuc1,
-                   SUM(CASE WHEN b.MucDo = 2 THEN 1 ELSE 0 END) AS CoMuc2,
-                   SUM(CASE WHEN b.MucDo = 3 THEN 1 ELSE 0 END) AS CoMuc3
+                   SUM(CASE WHEN b.LoaiBai = N'TuLuan' AND b.MucDo = 1 THEN 1 ELSE 0 END) AS CoTuLuanMuc1,
+                   SUM(CASE WHEN b.LoaiBai = N'TuLuan' AND b.MucDo = 2 THEN 1 ELSE 0 END) AS CoTuLuanMuc2,
+                   SUM(CASE WHEN b.LoaiBai = N'TuLuan' AND b.MucDo = 3 THEN 1 ELSE 0 END) AS CoTuLuanMuc3,
+                   SUM(CASE WHEN b.LoaiBai = N'TracNghiem' AND b.MucDo = 1 THEN 1 ELSE 0 END) AS CoTracNghiemMuc1,
+                   SUM(CASE WHEN b.LoaiBai = N'TracNghiem' AND b.MucDo = 2 THEN 1 ELSE 0 END) AS CoTracNghiemMuc2,
+                   SUM(CASE WHEN b.LoaiBai = N'TracNghiem' AND b.MucDo = 3 THEN 1 ELSE 0 END) AS CoTracNghiemMuc3
             FROM dbo.Chuong AS c
             LEFT JOIN dbo.BaiTrongThuVien AS b
                 ON b.ChuongId = c.ChuongId AND b.MonHocId = c.MonHocId
-               AND b.TrangThai = N'SanSang' AND b.LoaiBai = @LoaiDe
+               AND b.TrangThai = N'SanSang' AND b.LoaiBai IN (N'TuLuan', N'TracNghiem')
                AND b.NguoiDuyetId IS NOT NULL AND b.NgayDuyet IS NOT NULL
                AND NULLIF(LTRIM(RTRIM(b.NoiDung)), N'') IS NOT NULL
                AND NULLIF(LTRIM(RTRIM(b.DapAn)), N'') IS NOT NULL
                AND NULLIF(LTRIM(RTRIM(b.HuongDanCham)), N'') IS NOT NULL
+               AND (b.LoaiBai = N'TuLuan' OR (
+                    b.DapAn IN (N'A', N'B', N'C', N'D')
+                    AND NULLIF(LTRIM(RTRIM(b.PhuongAnA)), N'') IS NOT NULL
+                    AND NULLIF(LTRIM(RTRIM(b.PhuongAnB)), N'') IS NOT NULL
+                    AND NULLIF(LTRIM(RTRIM(b.PhuongAnC)), N'') IS NOT NULL
+                    AND NULLIF(LTRIM(RTRIM(b.PhuongAnD)), N'') IS NOT NULL))
             WHERE c.MonHocId = @MonHocId
             GROUP BY c.ChuongId, c.SoChuong, c.TenChuong
             ORDER BY c.SoChuong, c.ChuongId;
@@ -33,14 +42,13 @@ public class DeThiRepository(string connectionString)
         using var connection = new SqlConnection(connectionString);
         using var command = new SqlCommand(sql, connection);
         command.Parameters.Add("@MonHocId", SqlDbType.Int).Value = monHocId;
-        command.Parameters.Add("@LoaiDe", SqlDbType.NVarChar, 12).Value = loaiDe;
         return Doc(command);
     }
 
     public (int? DeThiId, string? Loi) TaoNgauNhien(
         int monHocId, int nguoiTaoId, string tenDe, string namHoc,
         byte hocKy, int thoiGianLamBai, decimal thangDiem,
-        IReadOnlyList<(int ChuongId, int MucDo, int ViTri, decimal Diem)> maTran,
+        IReadOnlyList<(int ChuongId, string LoaiBai, int MucDo, int ViTri, decimal Diem)> maTran,
         string loaiDe = HinhThucBai.TuLuan)
     {
         const string sql = """
@@ -48,16 +56,24 @@ public class DeThiRepository(string connectionString)
             SET XACT_ABORT ON;
 
             DECLARE @CauHinh TABLE (
-                ChuongId int NOT NULL, MucDo int NOT NULL, ViTri int NOT NULL, Diem decimal(5,2) NOT NULL,
-                PRIMARY KEY (ChuongId, MucDo, ViTri)
+                ChuongId int NOT NULL, LoaiBai nvarchar(12) NOT NULL, MucDo int NOT NULL,
+                ViTri int NOT NULL, Diem decimal(5,2) NOT NULL,
+                PRIMARY KEY (ChuongId, LoaiBai, MucDo, ViTri)
             );
-            INSERT INTO @CauHinh (ChuongId, MucDo, ViTri, Diem)
-            SELECT n.value('@ChuongId', 'int'), n.value('@MucDo', 'int'),
+            INSERT INTO @CauHinh (ChuongId, LoaiBai, MucDo, ViTri, Diem)
+            SELECT n.value('@ChuongId', 'int'), n.value('@LoaiBai', 'nvarchar(12)'), n.value('@MucDo', 'int'),
                    n.value('@ViTri', 'int'), n.value('@Diem', 'decimal(5,2)')
             FROM @MaTran.nodes('/MaTran/Bai') AS xml(n);
 
             IF NOT EXISTS (SELECT 1 FROM @CauHinh)
-               OR EXISTS (SELECT 1 FROM @CauHinh WHERE ChuongId <= 0 OR MucDo NOT BETWEEN 1 AND 3 OR ViTri <= 0 OR Diem <= 0)
+               OR EXISTS (SELECT 1 FROM @CauHinh WHERE ChuongId <= 0 OR LoaiBai NOT IN (N'TuLuan', N'TracNghiem')
+                          OR MucDo NOT BETWEEN 1 AND 3 OR ViTri <= 0 OR Diem <= 0)
+               OR (@LoaiDe = N'TuLuan' AND EXISTS (SELECT 1 FROM @CauHinh WHERE LoaiBai <> N'TuLuan'))
+               OR (@LoaiDe = N'TracNghiem' AND EXISTS (SELECT 1 FROM @CauHinh WHERE LoaiBai <> N'TracNghiem'))
+               OR @LoaiDe NOT IN (N'TuLuan', N'TracNghiem', N'HonHop')
+               OR (@LoaiDe = N'HonHop' AND (
+                   NOT EXISTS (SELECT 1 FROM @CauHinh WHERE LoaiBai = N'TuLuan')
+                   OR NOT EXISTS (SELECT 1 FROM @CauHinh WHERE LoaiBai = N'TracNghiem')))
                OR EXISTS (
                    SELECT 1 FROM @CauHinh AS h
                    LEFT JOIN dbo.Chuong AS c WITH (HOLDLOCK) ON c.ChuongId = h.ChuongId AND c.MonHocId = @MonHocId
@@ -75,7 +91,7 @@ public class DeThiRepository(string connectionString)
             END;
 
             DECLARE @DaChon TABLE (
-                BaiId int PRIMARY KEY, ChuongId int NOT NULL, SoChuong int NOT NULL,
+                BaiId int PRIMARY KEY, LoaiBai nvarchar(12) NOT NULL, ChuongId int NOT NULL, SoChuong int NOT NULL,
                 TenChuong nvarchar(150) NOT NULL, MucDo tinyint NOT NULL, ViTri bigint NOT NULL, Diem decimal(5,2) NOT NULL,
                 NoiDung nvarchar(max) NOT NULL, DapAn nvarchar(max) NOT NULL,
                 HuongDanCham nvarchar(max) NOT NULL, PhuongAnA nvarchar(max) NULL,
@@ -83,36 +99,47 @@ public class DeThiRepository(string connectionString)
             );
 
             WITH XepBai AS (
-                SELECT b.BaiId, c.ChuongId, c.SoChuong, c.TenChuong, b.MucDo,
+                SELECT b.BaiId, b.LoaiBai, c.ChuongId, c.SoChuong, c.TenChuong, b.MucDo,
                        b.NoiDung, b.DapAn, b.HuongDanCham, b.PhuongAnA, b.PhuongAnB, b.PhuongAnC, b.PhuongAnD,
-                       ROW_NUMBER() OVER (PARTITION BY c.ChuongId, b.MucDo ORDER BY NEWID()) AS ViTri
+                       ROW_NUMBER() OVER (PARTITION BY c.ChuongId, b.LoaiBai, b.MucDo ORDER BY NEWID()) AS ViTri
                 FROM dbo.BaiTrongThuVien AS b WITH (HOLDLOCK)
-                JOIN @CauHinh AS h ON h.ChuongId = b.ChuongId AND h.MucDo = b.MucDo
                 JOIN dbo.Chuong AS c WITH (HOLDLOCK) ON c.ChuongId = b.ChuongId AND c.MonHocId = b.MonHocId
-                WHERE b.MonHocId = @MonHocId AND b.TrangThai = N'SanSang' AND b.LoaiBai = @LoaiDe
-                  AND EXISTS (SELECT 1 FROM @CauHinh AS h WHERE h.ChuongId = b.ChuongId AND h.MucDo = b.MucDo)
+                WHERE b.MonHocId = @MonHocId AND b.TrangThai = N'SanSang' AND b.LoaiBai IN (N'TuLuan', N'TracNghiem')
+                  AND EXISTS (SELECT 1 FROM @CauHinh AS h WHERE h.ChuongId = b.ChuongId
+                              AND h.LoaiBai = b.LoaiBai AND h.MucDo = b.MucDo)
                   AND b.NguoiDuyetId IS NOT NULL AND b.NgayDuyet IS NOT NULL
                   AND NULLIF(LTRIM(RTRIM(b.NoiDung)), N'') IS NOT NULL
                   AND NULLIF(LTRIM(RTRIM(b.DapAn)), N'') IS NOT NULL
                   AND NULLIF(LTRIM(RTRIM(b.HuongDanCham)), N'') IS NOT NULL
+                  AND (b.LoaiBai = N'TuLuan' OR (
+                       b.DapAn IN (N'A', N'B', N'C', N'D')
+                       AND NULLIF(LTRIM(RTRIM(b.PhuongAnA)), N'') IS NOT NULL
+                       AND NULLIF(LTRIM(RTRIM(b.PhuongAnB)), N'') IS NOT NULL
+                       AND NULLIF(LTRIM(RTRIM(b.PhuongAnC)), N'') IS NOT NULL
+                       AND NULLIF(LTRIM(RTRIM(b.PhuongAnD)), N'') IS NOT NULL))
             )
-            INSERT INTO @DaChon (BaiId, ChuongId, SoChuong, TenChuong, MucDo, ViTri, Diem, NoiDung, DapAn, HuongDanCham,
+            INSERT INTO @DaChon (BaiId, LoaiBai, ChuongId, SoChuong, TenChuong, MucDo, ViTri, Diem, NoiDung, DapAn, HuongDanCham,
                                 PhuongAnA, PhuongAnB, PhuongAnC, PhuongAnD)
-            SELECT x.BaiId, x.ChuongId, x.SoChuong, x.TenChuong, x.MucDo, x.ViTri, h.Diem,
+            SELECT x.BaiId, x.LoaiBai, x.ChuongId, x.SoChuong, x.TenChuong, x.MucDo, x.ViTri, h.Diem,
                    x.NoiDung, x.DapAn, x.HuongDanCham, x.PhuongAnA, x.PhuongAnB, x.PhuongAnC, x.PhuongAnD
             FROM XepBai AS x
-            JOIN @CauHinh AS h ON h.ChuongId = x.ChuongId AND h.MucDo = x.MucDo AND h.ViTri = x.ViTri;
+            JOIN @CauHinh AS h ON h.ChuongId = x.ChuongId AND h.LoaiBai = x.LoaiBai
+                              AND h.MucDo = x.MucDo AND h.ViTri = x.ViTri;
 
             DECLARE @Loi nvarchar(500);
             SELECT TOP (1) @Loi = CONCAT(
-                N'Chương ', c.SoChuong, N' – ', c.TenChuong, N', mức ', h.MucDo,
-                N': cần ', COUNT(h.ViTri), N' bài nhưng hiện có ', COUNT(b.BaiId), N' bài ',
-                CASE WHEN @LoaiDe = N'TracNghiem' THEN N'trắc nghiệm' ELSE N'tự luận' END, N' đã duyệt.')
+                N'Chương ', c.SoChuong, N' – ', c.TenChuong,
+                N', ', CASE WHEN h.LoaiBai = N'TracNghiem' THEN N'trắc nghiệm' ELSE N'tự luận' END,
+                N', mức ', h.MucDo, N': cần ', COUNT(h.ViTri),
+                CASE WHEN h.LoaiBai = N'TracNghiem' THEN N' câu' ELSE N' bài' END,
+                N' nhưng hiện có ', COUNT(b.BaiId),
+                CASE WHEN h.LoaiBai = N'TracNghiem' THEN N' câu' ELSE N' bài' END, N' đã duyệt.')
             FROM @CauHinh AS h
             JOIN dbo.Chuong AS c ON c.ChuongId = h.ChuongId
-            LEFT JOIN @DaChon AS b ON b.ChuongId = h.ChuongId AND b.MucDo = h.MucDo
-            GROUP BY h.ChuongId, c.SoChuong, c.TenChuong, h.MucDo
-            HAVING COUNT(b.BaiId) < COUNT(h.ViTri)
+            GROUP BY h.ChuongId, c.SoChuong, c.TenChuong, h.LoaiBai, h.MucDo
+            HAVING COUNT(h.ViTri) > (
+                SELECT COUNT(*) FROM @DaChon AS b
+                WHERE b.ChuongId = h.ChuongId AND b.LoaiBai = h.LoaiBai AND b.MucDo = h.MucDo)
             ORDER BY c.SoChuong, h.ChuongId, h.MucDo;
 
             IF @Loi IS NOT NULL
@@ -139,7 +166,8 @@ public class DeThiRepository(string connectionString)
                 (DeThiId, ThuTu, BaiId, MucDo, ChuongId, TenChuongBanSao,
                  NoiDungBanSao, DapAnBanSao, HuongDanChamBanSao,
                  PhuongAnABanSao, PhuongAnBBanSao, PhuongAnCBanSao, PhuongAnDBanSao, Diem)
-            SELECT @DeThiId, CONVERT(int, ROW_NUMBER() OVER (ORDER BY SoChuong, ChuongId, MucDo, ViTri)),
+            SELECT @DeThiId, CONVERT(int, ROW_NUMBER() OVER (
+                       ORDER BY CASE WHEN LoaiBai = N'TracNghiem' THEN 1 ELSE 2 END, SoChuong, ChuongId, MucDo, ViTri)),
                    BaiId, MucDo, ChuongId, TenChuong, NoiDung, DapAn, HuongDanCham, PhuongAnA, PhuongAnB, PhuongAnC, PhuongAnD, Diem
             FROM @DaChon;
 
@@ -150,7 +178,7 @@ public class DeThiRepository(string connectionString)
             """;
 
         var xml = new XElement("MaTran", maTran.Select(n =>
-            new XElement("Bai", new XAttribute("ChuongId", n.ChuongId),
+            new XElement("Bai", new XAttribute("ChuongId", n.ChuongId), new XAttribute("LoaiBai", n.LoaiBai),
                 new XAttribute("MucDo", n.MucDo), new XAttribute("ViTri", n.ViTri),
                 new XAttribute("Diem", n.Diem.ToString(CultureInfo.InvariantCulture)))));
         using var connection = new SqlConnection(connectionString);
@@ -189,6 +217,7 @@ public class DeThiRepository(string connectionString)
                    d.TrangThai, d.NguonDaDuyet, d.SoBai, d.ThoiGianLamBai, d.ThangDiem,
                    ct.ThuTu, ct.MucDo, ct.ChuongId, ct.TenChuongBanSao,
                    ct.NoiDungBanSao, ct.DapAnBanSao, ct.HuongDanChamBanSao, ct.Diem, d.LoaiDe,
+                   CASE WHEN ct.PhuongAnABanSao IS NOT NULL THEN N'TracNghiem' ELSE N'TuLuan' END AS LoaiBai,
                    ct.PhuongAnABanSao AS PhuongAnA, ct.PhuongAnBBanSao AS PhuongAnB,
                    ct.PhuongAnCBanSao AS PhuongAnC, ct.PhuongAnDBanSao AS PhuongAnD
             FROM dbo.DeThi AS d
@@ -310,6 +339,7 @@ public class DeThiRepository(string connectionString)
             SELECT d.DeThiId, d.TenDe, m.MaMon, m.TenMon, d.NamHoc, d.HocKy,
                    d.SoBai, d.ThoiGianLamBai, d.ThangDiem, ct.ThuTu, ct.MucDo,
                    ct.TenChuongBanSao, ct.Diem, ct.NoiDungBanSao, d.LoaiDe, bm.TenBoMon,
+                   CASE WHEN ct.PhuongAnABanSao IS NOT NULL THEN N'TracNghiem' ELSE N'TuLuan' END AS LoaiBai,
                    ct.PhuongAnABanSao AS PhuongAnA, ct.PhuongAnBBanSao AS PhuongAnB,
                    ct.PhuongAnCBanSao AS PhuongAnC, ct.PhuongAnDBanSao AS PhuongAnD,
                    CASE WHEN @LaDapAn = 1 THEN ct.DapAnBanSao END AS DapAnBanSao,

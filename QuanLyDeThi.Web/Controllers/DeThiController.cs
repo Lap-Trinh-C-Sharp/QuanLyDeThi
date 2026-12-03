@@ -24,7 +24,7 @@ public class DeThiController(DeThiService service) : Controller
     {
         if (NguoiTaoId is null)
             return Forbid();
-        var loai = loaiDe == HinhThucBai.TracNghiem ? HinhThucBai.TracNghiem : HinhThucBai.TuLuan;
+        var loai = HinhThucBai.HopLeLoaiDe(loaiDe) ? loaiDe! : HinhThucBai.TuLuan;
         return HienThiForm(new DeThiCreateModel { MonHocId = monHocId, LoaiDe = loai });
     }
 
@@ -37,15 +37,18 @@ public class DeThiController(DeThiService service) : Controller
 
         if (ModelState.IsValid)
         {
-            var maTran = model.Chuongs.SelectMany(c => new[]
-            {
-                (c.ChuongId, MucDo: 1, SoLuong: c.SoBaiMuc1),
-                (c.ChuongId, MucDo: 2, SoLuong: c.SoBaiMuc2),
-                (c.ChuongId, MucDo: 3, SoLuong: c.SoBaiMuc3)
-            }).ToList();
+            var loaiBaiTrongDe = HinhThucBai.LoaiBaiTrongDe(model.LoaiDe);
+            var maTran = model.Chuongs
+                .SelectMany(c => loaiBaiTrongDe.SelectMany(loaiBai => Enumerable.Range(1, 3)
+                    .Select(mucDo => (c.ChuongId, loaiBai, MucDo: mucDo, SoLuong: SoLuong(c, loaiBai, mucDo)))))
+                .ToList();
+            var diemTheoNhom = loaiBaiTrongDe
+                .SelectMany(loaiBai => Enumerable.Range(1, 3)
+                    .Select(mucDo => (loaiBai, MucDo: mucDo, TongDiem: TongDiem(model, loaiBai, mucDo))))
+                .ToList();
             var ketQua = service.TaoNgauNhien(nguoiTaoId, model.MonHocId,
                 model.TenDe, model.NamHoc, model.HocKy, model.ThoiGianLamBai, model.ThangDiem,
-                model.TongDiemMuc1, model.TongDiemMuc2, model.TongDiemMuc3, maTran, model.LoaiDe);
+                diemTheoNhom, maTran, model.LoaiDe);
             if (ketQua.DeThiId is int id)
                 return RedirectToAction(nameof(XemTruoc), new { id });
             ModelState.AddModelError("", ketQua.Loi ?? "Không tạo được đề.");
@@ -143,9 +146,9 @@ public class DeThiController(DeThiService service) : Controller
 
         var daNhap = model.Chuongs.ToLookup(c => c.ChuongId);
         var chuongMoi = new List<ChuongDeModel>();
-        if (model.MonHocId is int monHocId && monHocId > 0 && HinhThucBai.HopLe(model.LoaiDe))
+        if (model.MonHocId is int monHocId && monHocId > 0 && HinhThucBai.HopLeLoaiDe(model.LoaiDe))
         {
-            foreach (DataRow row in service.LayMaTran(monHocId, model.LoaiDe).Rows)
+            foreach (DataRow row in service.LayMaTran(monHocId).Rows)
             {
                 var id = (int)row["ChuongId"];
                 var cauHinh = daNhap[id].FirstOrDefault();
@@ -154,12 +157,18 @@ public class DeThiController(DeThiService service) : Controller
                     ChuongId = id,
                     SoChuong = (int)row["SoChuong"],
                     TenChuong = (string)row["TenChuong"],
-                    CoMuc1 = (int)row["CoMuc1"],
-                    CoMuc2 = (int)row["CoMuc2"],
-                    CoMuc3 = (int)row["CoMuc3"],
-                    SoBaiMuc1 = cauHinh?.SoBaiMuc1 ?? 0,
-                    SoBaiMuc2 = cauHinh?.SoBaiMuc2 ?? 0,
-                    SoBaiMuc3 = cauHinh?.SoBaiMuc3 ?? 0
+                    CoTuLuanMuc1 = (int)row["CoTuLuanMuc1"],
+                    CoTuLuanMuc2 = (int)row["CoTuLuanMuc2"],
+                    CoTuLuanMuc3 = (int)row["CoTuLuanMuc3"],
+                    CoTracNghiemMuc1 = (int)row["CoTracNghiemMuc1"],
+                    CoTracNghiemMuc2 = (int)row["CoTracNghiemMuc2"],
+                    CoTracNghiemMuc3 = (int)row["CoTracNghiemMuc3"],
+                    SoBaiTuLuanMuc1 = cauHinh?.SoBaiTuLuanMuc1 ?? 0,
+                    SoBaiTuLuanMuc2 = cauHinh?.SoBaiTuLuanMuc2 ?? 0,
+                    SoBaiTuLuanMuc3 = cauHinh?.SoBaiTuLuanMuc3 ?? 0,
+                    SoCauTracNghiemMuc1 = cauHinh?.SoCauTracNghiemMuc1 ?? 0,
+                    SoCauTracNghiemMuc2 = cauHinh?.SoCauTracNghiemMuc2 ?? 0,
+                    SoCauTracNghiemMuc3 = cauHinh?.SoCauTracNghiemMuc3 ?? 0
                 });
             }
         }
@@ -168,6 +177,28 @@ public class DeThiController(DeThiService service) : Controller
         model.Chuongs = chuongMoi;
         return View("Index", model);
     }
+
+    private static int SoLuong(ChuongDeModel chuong, string loaiBai, int mucDo) => (loaiBai, mucDo) switch
+    {
+        (HinhThucBai.TuLuan, 1) => chuong.SoBaiTuLuanMuc1,
+        (HinhThucBai.TuLuan, 2) => chuong.SoBaiTuLuanMuc2,
+        (HinhThucBai.TuLuan, 3) => chuong.SoBaiTuLuanMuc3,
+        (HinhThucBai.TracNghiem, 1) => chuong.SoCauTracNghiemMuc1,
+        (HinhThucBai.TracNghiem, 2) => chuong.SoCauTracNghiemMuc2,
+        (HinhThucBai.TracNghiem, 3) => chuong.SoCauTracNghiemMuc3,
+        _ => 0
+    };
+
+    private static string? TongDiem(DeThiCreateModel model, string loaiBai, int mucDo) => (loaiBai, mucDo) switch
+    {
+        (HinhThucBai.TuLuan, 1) => model.TongDiemTuLuanMuc1,
+        (HinhThucBai.TuLuan, 2) => model.TongDiemTuLuanMuc2,
+        (HinhThucBai.TuLuan, 3) => model.TongDiemTuLuanMuc3,
+        (HinhThucBai.TracNghiem, 1) => model.TongDiemTracNghiemMuc1,
+        (HinhThucBai.TracNghiem, 2) => model.TongDiemTracNghiemMuc2,
+        (HinhThucBai.TracNghiem, 3) => model.TongDiemTracNghiemMuc3,
+        _ => "0"
+    };
 
     private void XoaGiaTriCu(string tienTo)
     {

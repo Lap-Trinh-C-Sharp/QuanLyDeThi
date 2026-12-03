@@ -1,289 +1,535 @@
 @model QuanLyDeThi.Web.Models.DeThiCreateModel
+@using QuanLyDeThi.DAL
 @{
     ViewData["Title"] = "Tạo đề theo chương";
-    var tenDonVi = Model.LoaiDe == "TracNghiem" ? "Câu" : "Bài";
-    var tenDonViThuong = tenDonVi.ToLowerInvariant();
+    var laHonHop = Model.LoaiDe == HinhThucBai.HonHop;
+    var cacLoaiBai = HinhThucBai.LoaiBaiTrongDe(Model.LoaiDe);
+    var loaiBaiTabDau = Model.LoaiDe == HinhThucBai.TracNghiem || laHonHop
+        ? HinhThucBai.TracNghiem
+        : HinhThucBai.TuLuan;
 }
 
 <style>
-    .de-thi-create-page {
-        max-width: 1480px;
+    .de-thi-page {
+        max-width: 1240px;
         margin: 0 auto;
-        padding: 0 .75rem;
     }
 
-        .de-thi-create-page > .card {
+        .de-thi-page .de-thi-card {
             border-radius: 1rem;
         }
 
-    .de-thi-chapter-card {
-        overflow: hidden;
-        margin-bottom: 1rem;
-        border: 1px solid var(--bs-border-color);
-        border-radius: .9rem;
-        background: var(--bs-body-bg);
-    }
+        .de-thi-page .de-thi-heading {
+            margin-bottom: .75rem;
+        }
 
-    .de-thi-chapter-heading {
-        display: flex;
-        align-items: center;
-        gap: .75rem;
-        margin: 0;
-        padding: .9rem 1rem;
-        background: var(--bs-tertiary-bg, #f3f7fa);
-    }
+        .de-thi-page .de-thi-subtitle {
+            color: var(--bs-secondary-color);
+            margin-bottom: 0;
+        }
 
-    .de-thi-chapter-number {
-        display: grid;
-        width: 2.2rem;
-        height: 2.2rem;
-        flex: 0 0 2.2rem;
-        place-items: center;
-        border-radius: 50%;
-        background: var(--bs-primary);
-        color: #fff;
-        font-size: .85rem;
-        font-weight: 700;
-    }
+        .de-thi-page .de-thi-chapter {
+            margin-bottom: .65rem;
+            overflow: hidden;
+            border: 1px solid var(--bs-border-color);
+            border-radius: .8rem;
+            background: var(--bs-body-bg);
+        }
 
-    .de-thi-chapter-title {
-        margin: 0;
-        font-size: 1rem;
-        font-weight: 700;
-    }
+            .de-thi-page .de-thi-chapter summary {
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: .6rem;
+                padding: .8rem 1rem;
+                background: var(--bs-tertiary-bg);
+                cursor: pointer;
+            }
 
-    .de-thi-level-card {
-        height: 100%;
-        padding: 1rem;
-        border: 1px solid var(--bs-border-color);
-        border-radius: .75rem;
-        background: var(--bs-body-bg);
-    }
+                .de-thi-page .de-thi-chapter summary::marker {
+                    color: var(--bs-primary);
+                }
 
-    .de-thi-level-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: .5rem;
-        margin-bottom: .8rem;
-    }
-
-        .de-thi-level-heading h4 {
-            margin: 0;
-            font-size: 1rem;
+        .de-thi-page .de-thi-chapter-name {
             font-weight: 700;
         }
 
-    .de-thi-count {
-        max-width: 9rem;
-    }
+        .de-thi-page .de-thi-chapter-count {
+            margin-left: auto;
+        }
 
-    .de-thi-availability {
-        display: block;
-        margin-top: .35rem;
-        color: var(--bs-secondary-color);
-        font-size: .82rem;
-    }
+        .de-thi-page .de-thi-matrix {
+            margin: 0;
+        }
 
-    .de-thi-score-card {
-        height: 100%;
-        padding: 1rem;
-        border: 1px solid var(--bs-border-color);
-        border-radius: .75rem;
-        background: var(--bs-body-bg);
-    }
+            .de-thi-page .de-thi-matrix th {
+                color: var(--bs-secondary-color);
+                font-size: .86rem;
+                font-weight: 600;
+                white-space: nowrap;
+            }
 
-    .de-thi-score-summary {
-        display: block;
-        margin-top: .45rem;
-        color: var(--bs-secondary-color);
-        font-size: .85rem;
+            .de-thi-page .de-thi-matrix td {
+                vertical-align: middle;
+            }
+
+        .de-thi-page .de-thi-count-field {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+            .de-thi-page .de-thi-count-field .form-control {
+                max-width: 6rem;
+            }
+
+        .de-thi-page .de-thi-available {
+            color: var(--bs-secondary-color);
+            font-size: .82rem;
+        }
+
+        .de-thi-page .de-thi-score-tab {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-bottom: .75rem;
+        }
+
+            .de-thi-page .de-thi-score-tab .active {
+                color: var(--bs-primary-text-emphasis);
+                background: var(--bs-primary-bg-subtle);
+                border-color: var(--bs-primary-border-subtle);
+            }
+
+        .de-thi-page .de-thi-score-panel {
+            border: 1px solid var(--bs-border-color);
+            border-radius: .8rem;
+            padding: .9rem;
+        }
+
+        .de-thi-page .de-thi-score-meta {
+            display: block;
+            margin-top: .35rem;
+            color: var(--bs-secondary-color);
+            font-size: .82rem;
+        }
+
+        .de-thi-page .de-thi-summary {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .5rem 1.25rem;
+        }
+
+        .de-thi-page .de-thi-summary-total {
+            margin-left: auto;
+        }
+
+    @@media (max-width: 576px) {
+        .de-thi-page .de-thi-chapter-count {
+            width: 100%;
+            margin-left: 1.4rem;
+        }
+
+        .de-thi-page .de-thi-summary-total {
+            width: 100%;
+            margin-left: 0;
+        }
     }
 </style>
 
-<div class="de-thi-create-page">
-    <h1>Tạo đề theo chương</h1>
+<div class="de-thi-page">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 de-thi-heading">
+        <div>
+            <h1 class="h2 mb-1">Tạo đề theo chương</h1>
+            <p class="de-thi-subtitle">Chọn câu theo chương và mức độ, sau đó phân bổ điểm.</p>
+        </div>
+        <a asp-controller="DeThi" asp-action="DanhSach" class="btn btn-outline-secondary">Đề của tôi</a>
+    </div>
 
-<form asp-controller="DeThi" asp-action="Index" method="get" class="card p-4 mb-4">
-        <div class="row g-3 align-items-end">
-            <div class="col-md-5">
-                <label asp-for="MonHocId" class="form-label">Môn học</label>
-                <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select" required>
-            <option value="">-- Chọn môn học --</option>
-        </select>
+    <form asp-controller="DeThi" asp-action="Index" method="get" class="card de-thi-card p-3 mb-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label asp-for="MonHocId" class="form-label mb-1">Môn học</label>
+                <select asp-for="MonHocId" asp-items="Model.MonHocs" class="form-select">
+                    <option value="">-- Chọn môn học --</option>
+                </select>
             </div>
-            <div class="col-md-3">
-                <label asp-for="LoaiDe" class="form-label">Loại đề</label>
+            <div class="col-12 col-md-4">
+                <label asp-for="LoaiDe" class="form-label mb-1">Hình thức đề</label>
                 <select asp-for="LoaiDe" class="form-select">
                     <option value="TuLuan">Tự luận</option>
                     <option value="TracNghiem">Trắc nghiệm</option>
+                    <option value="HonHop">Hỗn hợp (trắc nghiệm và tự luận)</option>
                 </select>
             </div>
-            <div class="col-md-4 d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-outline-primary">Hiện các chương</button>
-        <a asp-controller="DeThi" asp-action="DanhSach" class="btn btn-outline-secondary">Đề của tôi</a>
-    </div>
-</form>
-
-<div asp-validation-summary="All" class="text-danger" role="alert"></div>
-
-@if (Model.MonHocId.HasValue && Model.Chuongs.Count == 0)
-{
-    <p class="alert alert-info">Môn này chưa có chương. Trưởng bộ môn cần thêm chương trong phần Quản lý chương.</p>
-}
-
-@if (Model.Chuongs.Count > 0)
-{
-    <form asp-controller="DeThi" asp-action="Create" method="post" class="card p-4">
-            <input type="hidden" name="MonHocId" value="@Model.MonHocId" />
-            <input type="hidden" name="LoaiDe" value="@Model.LoaiDe" />
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <label asp-for="TenDe" class="form-label">Tên đề</label>
-                <input asp-for="TenDe" maxlength="200" class="form-control" required />
+            <div class="col-12 col-md-3 d-grid">
+                <button type="submit" class="btn btn-outline-primary">Hiện chương</button>
             </div>
-            <div class="col-md-6">
-                <label asp-for="NamHoc" class="form-label">Năm học</label>
-                <input asp-for="NamHoc" maxlength="20" placeholder="Ví dụ 2026-2027" class="form-control" required />
-            </div>
-            <div class="col-md-4">
-                <label asp-for="HocKy" class="form-label">Học kỳ</label>
-                <select asp-for="HocKy" class="form-select" required>
-                    <option value="">-- Chọn học kỳ --</option>
-                    <option value="1">Học kỳ 1</option>
-                    <option value="2">Học kỳ 2</option>
-                    <option value="3">Học kỳ 3</option>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label asp-for="ThoiGianLamBai" class="form-label">Thời gian (phút)</label>
-                <input asp-for="ThoiGianLamBai" type="number" min="1" class="form-control" required />
-            </div>
-            <div class="col-md-4">
-                <label asp-for="ThangDiem" class="form-label">Thang điểm</label>
-                <input asp-for="ThangDiem" inputmode="decimal" maxlength="6" class="form-control" required />
-            </div>
-        </div>
-
-            <h2 class="h4">Phân bổ @HienThi.LoaiBai(Model.LoaiDe).ToLowerInvariant() theo chương</h2>
-            <p>Chọn số @tenDonViThuong theo từng chương và mức độ. Sau đó nhập tổng điểm cho mỗi mức; hệ thống sẽ chia đều cho các @tenDonViThuong cùng mức trên toàn đề.</p>
-            <div class="de-thi-chapter-list">
-                    @for (var i = 0; i < Model.Chuongs.Count; i++)
-                    {
-
-                                <input asp-for="Chuongs[i].ChuongId" type="hidden" />
-                    <section class="de-thi-chapter-card" aria-labelledby="chuong-tieu-de-@i">
-                        <header class="de-thi-chapter-heading">
-                            <span class="de-thi-chapter-number">@Model.Chuongs[i].SoChuong</span>
-                            <h3 class="de-thi-chapter-title" id="chuong-tieu-de-@i">Chương @Model.Chuongs[i].SoChuong – @Model.Chuongs[i].TenChuong</h3>
-                        </header>
-                        <div class="row g-3 p-3">
-                            <div class="col-12 col-md-4">
-                                <div class="de-thi-level-card" data-exam-group>
-                                    <div class="de-thi-level-heading"><h4>Mức 1</h4></div>
-                                    <label asp-for="Chuongs[i].SoBaiMuc1" class="form-label">Số @tenDonViThuong cần lấy</label>
-                                    <input asp-for="Chuongs[i].SoBaiMuc1" type="number" min="0" max="@Model.Chuongs[i].CoMuc1" step="1" class="form-control so-bai de-thi-count" data-muc-do="1" required />
-                                    <small class="de-thi-availability">Ngân hàng có @Model.Chuongs[i].CoMuc1 @tenDonViThuong đã duyệt</small>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-4">
-                                <div class="de-thi-level-card" data-exam-group>
-                                    <div class="de-thi-level-heading"><h4>Mức 2</h4></div>
-                                    <label asp-for="Chuongs[i].SoBaiMuc2" class="form-label">Số @tenDonViThuong cần lấy</label>
-                                    <input asp-for="Chuongs[i].SoBaiMuc2" type="number" min="0" max="@Model.Chuongs[i].CoMuc2" step="1" class="form-control so-bai de-thi-count" data-muc-do="2" required />
-                                    <small class="de-thi-availability">Ngân hàng có @Model.Chuongs[i].CoMuc2 @tenDonViThuong đã duyệt</small>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-4">
-                                <div class="de-thi-level-card" data-exam-group>
-                                    <div class="de-thi-level-heading"><h4>Mức 3</h4></div>
-                                    <label asp-for="Chuongs[i].SoBaiMuc3" class="form-label">Số @tenDonViThuong cần lấy</label>
-                                    <input asp-for="Chuongs[i].SoBaiMuc3" type="number" min="0" max="@Model.Chuongs[i].CoMuc3" step="1" class="form-control so-bai de-thi-count" data-muc-do="3" required />
-                                    <small class="de-thi-availability">Ngân hàng có @Model.Chuongs[i].CoMuc3 @tenDonViThuong đã duyệt</small>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    }
-            </div>
-            <h3 class="h5 mt-3">Phân bổ điểm theo mức độ</h3>
-            <p>Nhập tổng điểm của mỗi mức. Điểm sẽ được chia gần đều cho tất cả bài cùng mức trong các chương đã chọn.</p>
-            <div class="row g-3 mb-4">
-                <div class="col-12 col-md-4">
-                    <div class="de-thi-score-card">
-                        <label asp-for="TongDiemMuc1" class="form-label">Tổng điểm Mức 1</label>
-                        <input asp-for="TongDiemMuc1" type="number" min="0" max="999.99" step="0.01" inputmode="decimal" class="form-control diem-muc" required />
-                        <small class="de-thi-score-summary"><span id="so-bai-muc-1">0 bài</span> · <span id="diem-moi-bai-muc-1">Chưa chọn bài</span></small>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="de-thi-score-card">
-                        <label asp-for="TongDiemMuc2" class="form-label">Tổng điểm Mức 2</label>
-                        <input asp-for="TongDiemMuc2" type="number" min="0" max="999.99" step="0.01" inputmode="decimal" class="form-control diem-muc" required />
-                        <small class="de-thi-score-summary"><span id="so-bai-muc-2">0 bài</span> · <span id="diem-moi-bai-muc-2">Chưa chọn bài</span></small>
-                    </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="de-thi-score-card">
-                        <label asp-for="TongDiemMuc3" class="form-label">Tổng điểm Mức 3</label>
-                        <input asp-for="TongDiemMuc3" type="number" min="0" max="999.99" step="0.01" inputmode="decimal" class="form-control diem-muc" required />
-                        <small class="de-thi-score-summary"><span id="so-bai-muc-3">0 bài</span> · <span id="diem-moi-bai-muc-3">Chưa chọn bài</span></small>
-                    </div>
-                </div>
-        </div>
-            <p role="status" aria-live="polite">Tổng số bài <strong id="tong-so-bai">0</strong> · Tổng điểm đã phân bổ <strong id="tong-diem">0</strong> / <span id="thang-diem-hien">@Model.ThangDiem</span></p>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">Tạo đề và xem trước</button>
-            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
         </div>
     </form>
-}
+
+    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+
+    @if (Model.MonHocId.HasValue && Model.Chuongs.Count == 0)
+    {
+        <p class="alert alert-info" role="status">Môn này chưa có chương. Trưởng bộ môn cần thêm chương trong phần Quản lý chương.</p>
+    }
+
+    @if (Model.Chuongs.Count > 0)
+    {
+        <form asp-controller="DeThi" asp-action="Create" method="post" id="de-thi-create-form" class="card de-thi-card p-3 p-lg-4">
+            <input type="hidden" asp-for="MonHocId" />
+            <input type="hidden" asp-for="LoaiDe" />
+
+            <div class="row g-2 mb-3">
+                <div class="col-12 col-lg-4">
+                    <label asp-for="TenDe" class="form-label mb-1">Tên đề</label>
+                    <input asp-for="TenDe" maxlength="200" class="form-control" required />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label asp-for="NamHoc" class="form-label mb-1">Năm học</label>
+                    <input asp-for="NamHoc" maxlength="20" placeholder="2026-2027" class="form-control" required />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label asp-for="HocKy" class="form-label mb-1">Học kỳ</label>
+                    <select asp-for="HocKy" class="form-select" required>
+                        <option value="">-- Chọn --</option>
+                        <option value="1">Học kỳ 1</option>
+                        <option value="2">Học kỳ 2</option>
+                        <option value="3">Học kỳ 3</option>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label asp-for="ThoiGianLamBai" class="form-label mb-1">Thời gian (phút)</label>
+                    <input asp-for="ThoiGianLamBai" type="number" min="1" class="form-control" required />
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label asp-for="ThangDiem" class="form-label mb-1">Thang điểm</label>
+                    <input asp-for="ThangDiem" type="number" min="0.01" max="999.99" step="0.01" inputmode="decimal" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-2">
+                <div>
+                    <h2 class="h5 mb-1">Câu hỏi theo chương</h2>
+                    <p class="small text-body-secondary mb-0">
+                        @if (laHonHop)
+                        {
+                            <span>Chọn riêng số câu trắc nghiệm và bài tự luận. Các chương được thu gọn để dễ theo dõi.</span>
+                        }
+                        else
+                        {
+                            <span>Chọn số @((Model.LoaiDe == HinhThucBai.TracNghiem) ? "câu trắc nghiệm" : "bài tự luận") theo từng mức độ.</span>
+                        }
+                    </p>
+                </div>
+                <span class="badge text-bg-light"><strong data-total-count>0</strong> câu/bài đã chọn</span>
+            </div>
+
+            <div class="table-responsive mb-3">
+                @for (var i = 0; i < Model.Chuongs.Count; i++)
+                {
+                    <input asp-for="Chuongs[i].ChuongId" type="hidden" />
+                    <details class="de-thi-chapter" data-chapter-index="@i" @(i == 0 ? "open" : null)>
+                        <summary>
+                            <span class="de-thi-chapter-name">Chương @Model.Chuongs[i].SoChuong · @Model.Chuongs[i].TenChuong</span>
+                            <span class="badge rounded-pill text-bg-light de-thi-chapter-count" data-chapter-count="@i">Chưa chọn</span>
+                        </summary>
+
+                        <div class="p-2 p-md-3">
+                            <table class="table table-sm de-thi-matrix">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Mức độ</th>
+                                        @if (cacLoaiBai.Contains(HinhThucBai.TracNghiem))
+                                        {
+                                            <th scope="col">Trắc nghiệm</th>
+                                        }
+                                        @if (cacLoaiBai.Contains(HinhThucBai.TuLuan))
+                                        {
+                                            <th scope="col">Tự luận</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (var mucDo = 1; mucDo <= 3; mucDo++)
+                                    {
+                                        var soTuLuan = mucDo switch
+                                        {
+                                            1 => Model.Chuongs[i].SoBaiTuLuanMuc1,
+                                            2 => Model.Chuongs[i].SoBaiTuLuanMuc2,
+                                            _ => Model.Chuongs[i].SoBaiTuLuanMuc3
+                                        };
+                                        var soTracNghiem = mucDo switch
+                                        {
+                                            1 => Model.Chuongs[i].SoCauTracNghiemMuc1,
+                                            2 => Model.Chuongs[i].SoCauTracNghiemMuc2,
+                                            _ => Model.Chuongs[i].SoCauTracNghiemMuc3
+                                        };
+                                        var coTuLuan = mucDo switch
+                                        {
+                                            1 => Model.Chuongs[i].CoTuLuanMuc1,
+                                            2 => Model.Chuongs[i].CoTuLuanMuc2,
+                                            _ => Model.Chuongs[i].CoTuLuanMuc3
+                                        };
+                                        var coTracNghiem = mucDo switch
+                                        {
+                                            1 => Model.Chuongs[i].CoTracNghiemMuc1,
+                                            2 => Model.Chuongs[i].CoTracNghiemMuc2,
+                                            _ => Model.Chuongs[i].CoTracNghiemMuc3
+                                        };
+                                        var idGoc = $"chuong-{i}-muc-{mucDo}";
+                                        <tr>
+                                            <th scope="row">Mức @mucDo</th>
+                                            @if (cacLoaiBai.Contains(HinhThucBai.TracNghiem))
+                                            {
+                                                var ten = $"Chuongs[{i}].SoCauTracNghiemMuc{mucDo}";
+                                                <td>
+                                                    <label class="visually-hidden" for="@($"{idGoc}-trac-nghiem")">Số câu trắc nghiệm mức @mucDo</label>
+                                                    <div class="de-thi-count-field">
+                                                        <input id="@($"{idGoc}-trac-nghiem")" name="@ten" value="@soTracNghiem" type="number" min="0" max="@coTracNghiem" step="1" class="form-control so-bai" data-loai-bai="@HinhThucBai.TracNghiem" data-muc-do="@mucDo" data-chuong-index="@i" required />
+                                                        <span class="de-thi-available">@coTracNghiem có sẵn</span>
+                                                    </div>
+                                                </td>
+                                            }
+                                            @if (cacLoaiBai.Contains(HinhThucBai.TuLuan))
+                                            {
+                                                var ten = $"Chuongs[{i}].SoBaiTuLuanMuc{mucDo}";
+                                                <td>
+                                                    <label class="visually-hidden" for="@($"{idGoc}-tu-luan")">Số bài tự luận mức @mucDo</label>
+                                                    <div class="de-thi-count-field">
+                                                        <input id="@($"{idGoc}-tu-luan")" name="@ten" value="@soTuLuan" type="number" min="0" max="@coTuLuan" step="1" class="form-control so-bai" data-loai-bai="@HinhThucBai.TuLuan" data-muc-do="@mucDo" data-chuong-index="@i" required />
+                                                        <span class="de-thi-available">@coTuLuan có sẵn</span>
+                                                    </div>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                }
+            </div>
+
+            <div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-2">
+                <div>
+                    <h2 class="h5 mb-1">Phân bổ điểm</h2>
+                    <p class="small text-body-secondary mb-0">Nhập tổng điểm theo loại bài và mức độ; hệ thống chia đều cho bài đã chọn.</p>
+                </div>
+                <span class="small text-body-secondary">Thang điểm: <strong id="thang-diem-hien">@Model.ThangDiem</strong></span>
+            </div>
+
+            @if (laHonHop)
+            {
+                <div class="de-thi-score-tab" role="group" aria-label="Chọn nhóm điểm">
+                    @foreach (var loaiBai in cacLoaiBai)
+                    {
+                        var tenLoai = loaiBai == HinhThucBai.TracNghiem ? "Trắc nghiệm" : "Tự luận";
+                        <button type="button" class="btn btn-sm btn-outline-primary @(loaiBai == loaiBaiTabDau ? "active" : "")" aria-pressed="@(loaiBai == loaiBaiTabDau ? "true" : "false")" data-score-tab="@loaiBai">
+                            @tenLoai <span class="small">· <span data-score-tab-total="@loaiBai">Đang tính</span></span>
+                        </button>
+                    }
+                </div>
+            }
+
+            @foreach (var loaiBai in cacLoaiBai)
+            {
+                var laTracNghiem = loaiBai == HinhThucBai.TracNghiem;
+                var loaiNgan = laTracNghiem ? "trac-nghiem" : "tu-luan";
+                <section class="de-thi-score-panel @(loaiBai == loaiBaiTabDau ? "" : "d-none")" data-score-panel="@loaiBai">
+                    @if (!laHonHop)
+                    {
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <strong>@(laTracNghiem ? "Trắc nghiệm" : "Tự luận")</strong>
+                            <span class="small text-body-secondary">Tổng nhóm: <strong id="tong-diem-@loaiNgan">0</strong> điểm</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="small text-body-secondary mb-2">Tổng điểm nhóm: <strong id="tong-diem-@loaiNgan">0</strong> điểm</div>
+                    }
+
+                    <div class="row g-2">
+                        @for (var mucDo = 1; mucDo <= 3; mucDo++)
+                        {
+                            var tenTruong = laTracNghiem ? $"TongDiemTracNghiemMuc{mucDo}" : $"TongDiemTuLuanMuc{mucDo}";
+                            var diem = (loaiBai, mucDo) switch
+                            {
+                                (HinhThucBai.TracNghiem, 1) => Model.TongDiemTracNghiemMuc1,
+                                (HinhThucBai.TracNghiem, 2) => Model.TongDiemTracNghiemMuc2,
+                                (HinhThucBai.TracNghiem, 3) => Model.TongDiemTracNghiemMuc3,
+                                (HinhThucBai.TuLuan, 1) => Model.TongDiemTuLuanMuc1,
+                                (HinhThucBai.TuLuan, 2) => Model.TongDiemTuLuanMuc2,
+                                _ => Model.TongDiemTuLuanMuc3
+                            };
+                            var donVi = laTracNghiem ? "câu" : "bài";
+                            var idDiem = $"diem-{loaiNgan}-muc-{mucDo}";
+                            <div class="col-12 col-sm-4">
+                                <div class="border rounded-3 p-2 h-100">
+                                    <label for="@idDiem" class="form-label mb-1">Mức @mucDo · tổng điểm</label>
+                                    <div class="input-group input-group-sm">
+                                        <input id="@idDiem" name="@tenTruong" value="@diem" type="number" min="0" max="999.99" step="0.01" inputmode="decimal" class="form-control diem-muc" data-loai-bai="@loaiBai" data-muc-do="@mucDo" required />
+                                        <span class="input-group-text">điểm</span>
+                                    </div>
+                                    <small class="de-thi-score-meta">
+                                        <span data-so-bai="@loaiBai" data-muc-do="@mucDo">0 @donVi</span> ·
+                                        <span data-diem-moi-bai="@loaiBai" data-muc-do="@mucDo">Chưa chọn @donVi</span>
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            <div class="alert alert-warning de-thi-summary mt-3 mb-3" role="status" aria-live="polite">
+                <span>Đã chọn <strong id="tong-so-bai">0</strong> câu/bài</span>
+                <span class="de-thi-summary-total">Tổng điểm <strong id="tong-diem">0</strong> / <span id="thang-diem-summary">@Model.ThangDiem</span></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Tạo đề và xem trước</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Trang chủ</a>
+            </div>
+        </form>
+    }
+</div>
 
 @section Scripts {
     <script>
-        const soBaiInputs = Array.from(document.querySelectorAll('input.so-bai[data-muc-do]'));
-        const diemMucInputs = Array.from(document.querySelectorAll('input.diem-muc'));
-        const tongSoBai = document.getElementById('tong-so-bai');
-        const tongDiem = document.getElementById('tong-diem');
-        const thangDiem = document.getElementById('ThangDiem');
-        const thangDiemHien = document.getElementById('thang-diem-hien');
+        (() => {
+            const form = document.getElementById('de-thi-create-form');
+            if (!form) return;
 
-        function capNhatTong() {
-            let soBai = 0;
-            let diem = 0;
-            for (let mucDo = 1; mucDo <= 3; mucDo++) {
-                const soBaiMuc = soBaiInputs
-                    .filter(input => Number(input.dataset.mucDo) === mucDo)
-                    .reduce((sum, input) => sum + Math.max(0, Math.floor(Number(input.value) || 0)), 0);
-                const diemMucInput = document.getElementById(`TongDiemMuc${mucDo}`);
-                const diemMuc = diemMucInput instanceof HTMLInputElement ? Math.max(0, Number(diemMucInput.value) || 0) : 0;
-                soBai += soBaiMuc;
-                diem += diemMuc;
+            const countInputs = Array.from(form.querySelectorAll('.so-bai'));
+            const scoreInputs = Array.from(form.querySelectorAll('.diem-muc'));
+            const totalCountLabels = form.querySelectorAll('[data-total-count], #tong-so-bai');
+            const totalPoints = document.getElementById('tong-diem');
+            const scoreLimitInput = document.getElementById('ThangDiem');
+            const scoreLimitText = document.getElementById('thang-diem-summary');
+            const summary = form.querySelector('.de-thi-summary');
+            const format = value => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+            const slug = type => type === 'TracNghiem' ? 'trac-nghiem' : 'tu-luan';
 
-                const soBaiHien = document.getElementById(`so-bai-muc-${mucDo}`);
-                const diemMoiBaiHien = document.getElementById(`diem-moi-bai-muc-${mucDo}`);
-                if (soBaiHien) soBaiHien.textContent = `${soBaiMuc.toLocaleString('vi-VN')} bài`;
-                if (diemMoiBaiHien) {
-                    if (soBaiMuc === 0) {
-                        diemMoiBaiHien.textContent = 'Chưa chọn bài';
-                    } else {
-                        const tongCent = Math.round(diemMuc * 100);
-                        const diemCoBan = Math.floor(tongCent / soBaiMuc);
-                        const coPhanDu = tongCent % soBaiMuc > 0;
-                        const dinhDang = value => (value / 100).toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-                        const thap = dinhDang(diemCoBan);
-                        const cao = dinhDang(diemCoBan + (coPhanDu ? 1 : 0));
-                        diemMoiBaiHien.textContent = coPhanDu
-                            ? `${thap}–${cao} điểm/bài`
-                            : `${thap} điểm/bài`;
+            function updateSummary() {
+                let questionCount = 0;
+                let total = 0;
+                const countsByTypeLevel = new Map();
+                const pointsByType = { TuLuan: 0, TracNghiem: 0 };
+                const countsByChapter = new Map();
+
+                for (const input of countInputs) {
+                    const count = Math.max(0, Math.floor(Number(input.value) || 0));
+                    const type = input.dataset.loaiBai;
+                    const level = input.dataset.mucDo;
+                    const key = type + "|" + level;
+                    countsByTypeLevel.set(key, (countsByTypeLevel.get(key) || 0) + count);
+                    const chapterIndex = input.dataset.chuongIndex;
+                    const chapterKey = chapterIndex + "|" + type;
+                    countsByChapter.set(chapterKey, (countsByChapter.get(chapterKey) || 0) + count);
+                    questionCount += count;
+                }
+
+                for (const [key, count] of countsByTypeLevel) {
+                    const parts = key.split("|");
+                    const type = parts[0];
+                    const level = parts[1];
+                    const unit = type === 'TracNghiem' ? 'câu' : 'bài';
+                    const countLabel = form.querySelector('[data-so-bai="' + type + '"][data-muc-do="' + level + '"]');
+                    const pointLabel = form.querySelector('[data-diem-moi-bai="' + type + '"][data-muc-do="' + level + '"]');
+                    if (countLabel) countLabel.textContent = count + " " + unit;
+
+                    const input = scoreInputs.find(item => item.dataset.loaiBai === type && item.dataset.mucDo === level);
+                    const groupPoints = Math.max(0, Number(input?.value) || 0);
+                    total += groupPoints;
+                    pointsByType[type] += groupPoints;
+
+                    if (pointLabel) {
+                        if (count === 0) {
+                            pointLabel.textContent = "Chưa chọn " + unit;
+                        } else {
+                            const cents = Math.round(groupPoints * 100);
+                            const base = Math.floor(cents / count);
+                            const hasExtraCent = cents % count > 0;
+                            const low = format(base / 100);
+                            const high = format((base + (hasExtraCent ? 1 : 0)) / 100);
+                            pointLabel.textContent = hasExtraCent
+                                ? low + "–" + high + " điểm/" + unit
+                                : low + " điểm/" + unit;
+                        }
                     }
                 }
-            }
-        }
-    </script>
 
-        soBaiInputs.forEach(input => input.addEventListener('input', capNhatTong));
-        diemMucInputs.forEach(input => input.addEventListener('input', capNhatTong));
-        if (thangDiem instanceof HTMLInputElement) thangDiem.addEventListener('input', capNhatTong);
-        capNhatTong();
+                for (const input of scoreInputs) {
+                    const type = input.dataset.loaiBai;
+                    const level = input.dataset.mucDo;
+                    if (!countsByTypeLevel.has(type + "|" + level)) {
+                        const unit = type === 'TracNghiem' ? 'câu' : 'bài';
+                        const countLabel = form.querySelector('[data-so-bai="' + type + '"][data-muc-do="' + level + '"]');
+                        const pointLabel = form.querySelector('[data-diem-moi-bai="' + type + '"][data-muc-do="' + level + '"]');
+                        if (countLabel) countLabel.textContent = "0 " + unit;
+                        if (pointLabel) pointLabel.textContent = "Chưa chọn " + unit;
+                        total += Math.max(0, Number(input.value) || 0);
+                        pointsByType[type] += Math.max(0, Number(input.value) || 0);
+                    }
+                }
+
+                totalCountLabels.forEach(label => label.textContent = questionCount.toLocaleString('vi-VN'));
+                if (totalPoints) totalPoints.textContent = format(total);
+                if (scoreLimitInput instanceof HTMLInputElement && scoreLimitText)
+                    scoreLimitText.textContent = scoreLimitInput.value || '0';
+
+                const limit = scoreLimitInput instanceof HTMLInputElement ? (Number(scoreLimitInput.value) || 0) : 0;
+                const isBalanced = Math.round(total * 100) === Math.round(limit * 100);
+                if (summary) {
+                    summary.classList.toggle('alert-success', isBalanced);
+                    summary.classList.toggle('alert-warning', !isBalanced);
+                }
+
+                for (const [index, chapter] of Array.from(form.querySelectorAll('[data-chapter-index]')).entries()) {
+                    const chapterIndex = chapter.dataset.chapterIndex;
+                    const mcq = countsByChapter.get(chapterIndex + '|TracNghiem') || 0;
+                    const essay = countsByChapter.get(chapterIndex + '|TuLuan') || 0;
+                    const count = chapter.querySelector('[data-chapter-count="' + chapterIndex + '"]');
+                    if (count) {
+                        count.textContent = mcq + " câu trắc nghiệm · " + essay + " bài tự luận";
+                        count.classList.toggle('text-primary', mcq + essay > 0);
+                    }
+                }
+
+                const mcqTotal = document.getElementById('tong-diem-trac-nghiem');
+                const essayTotal = document.getElementById('tong-diem-tu-luan');
+                if (mcqTotal) mcqTotal.textContent = format(pointsByType.TracNghiem);
+                if (essayTotal) essayTotal.textContent = format(pointsByType.TuLuan);
+                for (const type of ['TuLuan', 'TracNghiem']) {
+                    const tabTotal = form.querySelector('[data-score-tab-total="' + type + '"]');
+                    if (tabTotal) tabTotal.textContent = format(pointsByType[type]) + " điểm";
+                }
+            }
+
+            form.querySelectorAll('[data-score-tab]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const selectedType = button.dataset.scoreTab;
+                    form.querySelectorAll('[data-score-tab]').forEach(tab => {
+                        const active = tab === button;
+                        tab.classList.toggle('active', active);
+                        tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    });
+                    form.querySelectorAll('[data-score-panel]').forEach(panel => {
+                        panel.classList.toggle('d-none', panel.dataset.scorePanel !== selectedType);
+                    });
+                });
+            });
+
+            countInputs.forEach(input => input.addEventListener('input', updateSummary));
+            scoreInputs.forEach(input => input.addEventListener('input', updateSummary));
+            if (scoreLimitInput instanceof HTMLInputElement)
+                scoreLimitInput.addEventListener('input', updateSummary);
+
+            updateSummary();
+        })();
+    </script>
 }
+
